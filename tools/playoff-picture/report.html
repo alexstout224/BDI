@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  :root { --ground:#142334; --up:#1a2d40; --well:#0f1b29; --concrete:#F2EDE3; --muted:#C3B7A0; --gold:#E0A83C; --spill:#4A7CA6; --red:#c0544e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:var(--ground); }
+  body { width:8.5in; height:11in; overflow:hidden; color:var(--concrete); font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; padding:0.2in 0.45in 0.12in; }
+  header { text-align:center; padding-bottom:10px; border-bottom:2px solid var(--gold); margin-bottom:12px; }
+  .kicker { font-size:10px; letter-spacing:.32em; color:var(--gold); font-weight:bold; }
+  h1 { font-size:26px; letter-spacing:.16em; margin:6px 0 4px; }
+  .sub { font-size:12px; color:var(--muted); letter-spacing:.04em; }
+  .rule { display:inline-block; margin-top:7px; font-size:11px; color:var(--concrete); background:var(--well); padding:6px 12px; border-radius:3px; }
+  .rule b { color:var(--gold); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .league { background:var(--up); border-radius:6px; padding:14px 14px 12px; }
+  .lh { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .lh h2 { font-size:15px; letter-spacing:.18em; }
+  .badge { font-size:11px; font-weight:bold; padding:3px 7px; border-radius:3px; }
+  .l1 { background:#2F5E85; color:var(--concrete); } .l2 { background:#6b5426; color:#f3d79c; }
+  .in { background:rgba(224,168,60,.12); border-left:3px solid var(--gold); padding:7px 10px; margin-bottom:8px; font-size:12px; }
+  .in .lab, .left .lab { font-size:9px; letter-spacing:.2em; color:var(--gold); font-weight:bold; display:block; margin-bottom:3px; }
+  .in .names { font-weight:bold; font-size:13px; }
+  .left .lab { margin:4px 0 6px; }
+  .team { padding:5px 0; border-bottom:1px solid rgba(242,237,227,.08); }
+  .team:last-child { border-bottom:0; }
+  .tn { display:flex; align-items:baseline; gap:6px; font-weight:bold; font-size:13px; }
+  .rec { font-size:10px; color:var(--muted); font-weight:normal; }
+  .gp { color:var(--concrete); opacity:.8; }
+  .tag { font-size:8.5px; letter-spacing:.12em; font-weight:bold; padding:2px 5px; border-radius:2px; margin-left:auto; white-space:nowrap; }
+  .hot { background:rgba(224,168,60,.18); color:var(--gold); }
+  .cold { background:rgba(74,124,166,.25); color:#9cc0de; }
+  .must { background:rgba(192,84,78,.22); color:#f0a29c; }
+  .note { font-size:11px; line-height:1.38; color:var(--concrete); opacity:.92; margin-top:3px; }
+  .note b { color:var(--gold); font-weight:bold; }
+  .watch { margin-top:10px; background:var(--well); border-radius:4px; padding:8px 10px; font-size:11.5px; line-height:1.45; }
+  .watch .lab { font-size:9px; letter-spacing:.2em; color:var(--gold); font-weight:bold; display:block; margin-bottom:2px; }
+  .trend { margin-top:10px; background:var(--up); border-radius:6px; padding:12px 14px; }
+  .tcols { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
+  .trend h3 { font-size:11px; letter-spacing:.2em; color:var(--gold); margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; font-size:9px; letter-spacing:.14em; color:var(--muted); font-weight:bold; padding:3px 6px; border-bottom:1px solid rgba(242,237,227,.15); }
+  td { padding:1px 6px; border-bottom:1px solid rgba(242,237,227,.06); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .up { color:var(--gold); font-weight:bold; } .down { color:#9cc0de; font-weight:bold; }
+  .out { margin-top:10px; background:var(--well); border:1px dashed rgba(195,183,160,.35); border-radius:6px; padding:6px 12px; font-size:11px; color:var(--muted); line-height:1.5; }
+  .out .lab { display:block; font-size:10px; letter-spacing:.2em; color:var(--gold); font-weight:bold; margin-bottom:2px; }
+  .out .lg { display:inline-block; width:20px; font-weight:bold; color:var(--concrete); font-size:9.5px; }
+  .out b { color:var(--concrete); letter-spacing:.14em; font-size:9.5px; }
+  footer { margin-top:8px; font-size:9.5px; color:var(--muted); opacity:.8; text-align:center; }
+</style></head>
+<body>
+<header>
+  <div class="kicker">BIG DAM INVITATIONAL</div>
+  <h1>PLAYOFF PICTURE</h1>
+  <div class="sub">Two weeks left</div>
+  <div class="rule">From each league: <b>top 2 in points</b> + <b>next 2 by record</b> advance · ties broken by points</div>
+</header>
+
+<div class="cols">
+  <!-- LEAGUE 1 -->
+  <div class="league">
+    <div class="lh"><h2>LEAGUE 1</h2><span class="badge l1">L1</span></div>
+    <div class="in"><span class="lab">LOCKED IN</span><span class="names">tonymonster · calebjbauer · Dilliams44</span></div>
+    <div class="left"><span class="lab">ONE SPOT LEFT</span>
+      <div class="team"><div class="tn">ptomp <span class="rec">7-5 · <span class="gp">1,404 pts · 26 behind FJJ</span></span><span class="tag cold">COOLING</span></div>
+        <div class="note">Beat Aray to stay in front.</div></div>
+      <div class="team"><div class="tn">Free Josh Jacobs <span class="rec">7-5 · <span class="gp">1,430 pts · bubble high</span></span><span class="tag cold">COOLING</span></div>
+        <div class="note">Faces Dilliams44, who is already in and can play spoiler. 99/wk the last 4 after a hot start.</div></div>
+      <div class="team"><div class="tn">troytan <span class="rec">7-5 · <span class="gp">1,338 pts · 93 behind FJJ</span></span><span class="tag must">MUST WIN</span></div>
+        <div class="note">Must beat danodell. <b>A loss eliminates them.</b> Coldest of the group lately.</div></div>
+      <div class="team"><div class="tn">BW(B)BS <span class="rec">6-6 · <span class="gp">1,382 pts · 48 behind FJJ</span></span><span class="tag must">LONG SHOT</span></div>
+        <div class="note"><b>Out</b> with a loss to prettyboypierce870, or if Free Josh Jacobs beats Dilliams44, or if troytan and ptomp both win.</div></div>
+    </div>
+    <div class="watch"><span class="lab">WEEK 14 SLATE</span>Free Josh Jacobs vs ptomp, likely for the last spot. troytan gets Aray (1-11); BW(B)BS gets danodell.</div>
+  </div>
+
+  <!-- LEAGUE 2 -->
+  <div class="league">
+    <div class="lh"><h2>LEAGUE 2</h2><span class="badge l2">L2</span></div>
+    <div class="in"><span class="lab">LOCKED IN</span><span class="names">calebterry</span></div>
+    <div class="left"><span class="lab">THREE SPOTS LEFT</span>
+      <div class="team"><div class="tn">Stout870 <span class="rec">7-5 · <span class="gp">1,503 pts · 2nd in pts</span></span><span class="tag cold">COOLING</span></div>
+        <div class="note">Holds the 2nd points spot by 36, but 104/wk the last 3. If passed, a 9-5 finish still has a shot by record.</div></div>
+      <div class="team"><div class="tn">BowB4MePeasant777 <span class="rec">6-6 · <span class="gp">1,467 pts · 36 behind 2nd</span></span><span class="tag hot">HOT</span></div>
+        <div class="note">135/wk the last 3 (incl. a 175). Very much alive to catch Stout870 on points. A loss to Justintime85 hurts.</div></div>
+      <div class="team"><div class="tn">WPlummer <span class="rec">8-4 · <span class="gp">1,393 pts</span></span></div>
+        <div class="note"><b>All but clinches</b> with a win over jsjoslin18 plus a mbrashear loss.</div></div>
+      <div class="team"><div class="tn">jsjoslin18 <span class="rec">8-4 · <span class="gp">1,361 pts · 32 behind WPlummer</span></span></div>
+        <div class="note">Faces WPlummer. Win and they're in great shape.</div></div>
+      <div class="team"><div class="tn">mbrashear <span class="rec">7-5 · <span class="gp">1,359 pts · 34 behind WPlummer</span></span><span class="tag hot">HEATING</span></div>
+        <div class="note">Must beat Stout265 to stay alive.</div></div>
+      <div class="team"><div class="tn">My Njigba Allen <span class="rec">6-6 · <span class="gp">1,427 pts · 75 behind 2nd</span></span><span class="tag must">MUST WIN</span></div>
+        <div class="note">Needs to upset calebterry. <b>A loss ends it.</b></div></div>
+    </div>
+    <div class="watch"><span class="lab">GAME OF THE WEEK</span>jsjoslin18 vs WPlummer, two 8-4 teams. Plus Stout870 vs BowB4MePeasant777 for the 2nd points spot.<span class="lab" style="margin-top:6px">WEEK 14 SLATE</span>Soft finishes for WPlummer (nnjrh) and jsjoslin18 (Jumb0Sm00th). BowB4MePeasant777 gets Stout265. mbrashear draws calebterry, the toughest on the bubble.</div>
+  </div>
+</div>
+
+<div class="trend"><h3>BUBBLE FORM · POINTS PER WEEK</h3><div class="tcols"><table><tr><th>L1</th><th class="n">SEASON</th><th class="n">LAST 3</th><th class="n">CHANGE</th></tr><tr><td>BW(B)BS</td><td class="n">115.2</td><td class="n">104.8</td><td class="n down">−10.4</td></tr><tr><td>ptomp</td><td class="n">117.0</td><td class="n">102.5</td><td class="n down">−14.5</td></tr><tr><td>troytan</td><td class="n">111.5</td><td class="n">95.5</td><td class="n down">−16.0</td></tr><tr><td>Free Josh Jacobs</td><td class="n">119.2</td><td class="n">100.3</td><td class="n down">−18.9</td></tr></table><table><tr><th>L2</th><th class="n">SEASON</th><th class="n">LAST 3</th><th class="n">CHANGE</th></tr><tr><td>BowB4MePeasant777</td><td class="n">122.2</td><td class="n">135.4</td><td class="n up">+13.2</td></tr><tr><td>mbrashear</td><td class="n">113.3</td><td class="n">122.9</td><td class="n up">+9.6</td></tr><tr><td>WPlummer</td><td class="n">116.1</td><td class="n">121.3</td><td class="n up">+5.2</td></tr><tr><td>My Njigba Allen</td><td class="n">118.9</td><td class="n">118.0</td><td class="n">−0.9</td></tr><tr><td>jsjoslin18</td><td class="n">113.4</td><td class="n">96.7</td><td class="n down">−16.7</td></tr><tr><td>Stout870</td><td class="n">125.2</td><td class="n">103.7</td><td class="n down">−21.5</td></tr></table></div></div>
+
+<div class="out"><span class="lab">THANKS FOR COMING OUT</span><div><span class="lg">L1</span> prettyboypierce870 · tteague · danodell · Gonedge · Aray</div><div><span class="lg">L2</span> Jumb0Sm00th · Justintime85 · Stout265 · caleb028 · nnjrh</div></div>
+<footer>"In," "Out" and "eliminates" mean all but certain, not mathematically guaranteed. Based on simulations of Weeks 13–14 weighted toward recent form · bigdaminvitational.com</footer>
+</body></html>

@@ -5,6 +5,10 @@ A running list of things to fix or check before the next season starts.
 ## Fixes
 - **Player team history.** Each player's NFL team comes from the weekly player refresh, and every past week is rebuilt with the current team. A player traded mid-season shows his new team (and that team's game slot) in older weeks. Points are not affected. Fix: save the team on each week's roster when the week is final, and stop overwriting it.
 
+## Playoff Race model
+- **Add a recency factor.** The odds use whole-season averages, which inflates teams that started hot but have been hurt by injuries since (2026: Stout870, Free Josh Jacobs). Weight recent weeks more, e.g. a half-life of about 3 weeks on the weekly scores before the usual shrink toward the league average. In 2026 testing this moved the odds a few points for the biggest risers and fallers and flipped nothing from in to out. The Week 13 scenario script (`sim.py`, half-life via `HL=3`) already does this and can be ported into `scripts/fetch-scores.js` (`estimateScoringModel`).
+- **Playoff Picture report.** The weekly one-page image/PDF (league cards, bubble form, Week 14 slate) is worth automating from the same data for the last two regular-season weeks.
+
 ## Nice to have
 - **Smaller main data file.** `data/scores.json` holds every team's full roster for every week (~650 KB raw, ~55 KB compressed by Week 11). If it gets slow, move finished weeks' rosters to a separate file loaded only when a past week, team page or player page is opened.
 
