@@ -141,6 +141,15 @@ section + section { border-top: none; }
 .sort-bar-right { margin-left: auto; flex-wrap: nowrap; flex-shrink: 0; }
 #standings .sec-head-row { flex-wrap: nowrap; }
 #standings .sec-head-row .sub { white-space: nowrap; }
+/* desktop: STANDINGS · THROUGH WEEK · L1/L2 ............ PTS W/L AP */
+@media (min-width: 641px) {
+  #standings .sec-head { align-items: center; }
+  #standings .sec-head-title-row, #standings .sec-head-row { display: contents; }
+  #standings .sec-head h2 { order: 1; }
+  #standings #standings-sub { order: 2; }
+  #standings #standings-league-filter { order: 3; }
+  #standings #standings-controls { order: 4; margin-left: auto; }
+}
 .sort-btn:hover { border-color: var(--concrete); color: var(--concrete); }
 .sort-btn.active { background: var(--gold); color: var(--ground); border-color: var(--gold); }
 
