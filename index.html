@@ -141,14 +141,21 @@ section + section { border-top: none; }
 .sort-bar-right { margin-left: auto; flex-wrap: nowrap; flex-shrink: 0; }
 #standings .sec-head-row { flex-wrap: nowrap; }
 #standings .sec-head-row .sub { white-space: nowrap; }
-/* desktop: STANDINGS · THROUGH WEEK · L1/L2 ............ PTS W/L AP */
+/* desktop: STANDINGS · THROUGH WEEK ............ L1/L2 · PTS W/L AP */
 @media (min-width: 641px) {
   #standings .sec-head { align-items: center; }
   #standings .sec-head-title-row, #standings .sec-head-row { display: contents; }
   #standings .sec-head h2 { order: 1; }
   #standings #standings-sub { order: 2; }
-  #standings #standings-league-filter { order: 3; }
-  #standings #standings-controls { order: 4; margin-left: auto; }
+  #standings #standings-league-filter { order: 3; margin-left: auto; }
+  #standings #standings-controls { order: 4; margin-left: 0; }
+}
+/* desktop: leagues side by side; narrow lists (scores, playoffs) capped so
+   numbers stay close to names */
+@media (min-width: 900px) {
+  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  #scores .wrap > #live-content { max-width: 620px; }
+  table.po { max-width: 620px; }
 }
 /* desktop: PLAYOFF RACE · THROUGH WEEK · week menu */
 @media (min-width: 641px) {
@@ -1269,6 +1276,8 @@ function renderRace(data) {
     html += `</tbody></table></div>`;
   });
  
+  // desktop shows the two leagues side by side
+  html = html.replace('<div class="race-league">', '<div class="race-grid"><div class="race-league">') + '</div>';
   html += `<p class="race-note"><span class="race-key" style="background:var(--gold)"></span>in on points &nbsp; <span class="race-key" style="background:var(--spill-out)"></span>in on record</p>`;
   if (!viewingLatest) html += `<p class="race-note">Odds as they stood after Week ${week}. Arrows show the change from the week before.</p>`;
   else if (!isFinal) html += `<p class="race-note">Updates when each week finalizes after MNF.</p>`;
