@@ -153,7 +153,7 @@ section + section { border-top: none; }
 /* desktop: leagues side by side; narrow lists (scores, playoffs) capped so
    numbers stay close to names */
 @media (min-width: 900px) {
-  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .race-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 32px; }
   #scores .wrap > #live-content { max-width: 620px; }
   table.po { max-width: 620px; }
 }
@@ -163,7 +163,7 @@ section + section { border-top: none; }
   #playoffs .sec-head-title-row, #playoffs .sec-head-row { display: contents; }
   #playoffs .sec-head h2 { order: 1; }
   #playoffs #race-sub { order: 2; white-space: nowrap; }
-  #playoffs #race-week { order: 3; }
+  #playoffs #race-week { order: 3; margin-left: auto; }
 }
 .sort-btn:hover { border-color: var(--concrete); color: var(--concrete); }
 .sort-btn.active { background: var(--gold); color: var(--ground); border-color: var(--gold); }
@@ -231,6 +231,7 @@ section + section { border-top: none; }
 .league-0 { background: var(--spill-in); color: var(--concrete); }
 .league-1 { background: rgba(224,168,60,.35); color: var(--gold); }
 .league-2 { background: rgba(110,156,194,.30); color: var(--streak); }
+.league-3 { background: rgba(195,183,160,.25); color: var(--concrete); }
 
 .standings .col-pts { font-weight: bold; width: 54px; padding-left: 4px; padding-right: 6px; }
 .standings .col-record { color: var(--muted); font-size: 13px; width: 40px; padding-left: 4px; padding-right: 2px; }
@@ -953,7 +954,9 @@ function renderStandings(data) {
     "THROUGH WEEK " + completedWeeks +
     (weekIsLive ? ' <span style="color:var(--gold)">LIVE</span>' : "");
   document.getElementById("standings-controls").style.display = "";
-  document.getElementById("standings-league-filter").style.display = "";
+  const sf = document.getElementById("standings-league-filter");
+  sf.style.display = "";
+  sf.innerHTML = data.leagues.map((lg, i) => `<button data-league="${i}" onclick="toggleStandingsFilter('${i}')">L${i + 1}</button>`).join("");
   
   document.querySelectorAll("#standings-league-filter button").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.league === standingsFilter);
@@ -1319,8 +1322,7 @@ function renderLive(data) {
     html += `<div class="sec-head" style="margin-bottom:0"><h2>WEEK ${wk}</h2></div>`;
   }
   html += `<div class="league-filter">`;
-  html += `<button class="${liveFilter==='0'?'active':''}" onclick="toggleLiveFilter('0')">L1</button>`;
-  html += `<button class="${liveFilter==='1'?'active':''}" onclick="toggleLiveFilter('1')">L2</button>`;
+  data.leagues.forEach((lg, i) => { html += `<button class="${liveFilter===String(i)?'active':''}" onclick="toggleLiveFilter('${i}')">L${i + 1}</button>`; });
   html += `</div>`;
   html += `</div>`;
   if (data.lastUpdated) {
