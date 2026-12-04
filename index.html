@@ -150,6 +150,14 @@ section + section { border-top: none; }
   #standings #standings-league-filter { order: 3; }
   #standings #standings-controls { order: 4; margin-left: auto; }
 }
+/* desktop: PLAYOFF RACE · THROUGH WEEK · week menu */
+@media (min-width: 641px) {
+  #playoffs .sec-head { align-items: center; }
+  #playoffs .sec-head-title-row, #playoffs .sec-head-row { display: contents; }
+  #playoffs .sec-head h2 { order: 1; }
+  #playoffs #race-sub { order: 2; white-space: nowrap; }
+  #playoffs #race-week { order: 3; }
+}
 .sort-btn:hover { border-color: var(--concrete); color: var(--concrete); }
 .sort-btn.active { background: var(--gold); color: var(--ground); border-color: var(--gold); }
 
