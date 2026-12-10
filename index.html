@@ -180,6 +180,10 @@ section + section { border-top: none; }
   overflow-x: auto; -webkit-overflow-scrolling: touch;
   margin: 0 -20px; padding: 0 20px;
 }
+.table-scroll.pinned-head {
+  position: fixed; z-index: 90; margin: 0; overflow: hidden;
+  background: var(--ground); box-shadow: 0 4px 8px -4px rgba(0,0,0,.5);
+}
 
 /* ---- standings table ---- */
 .standings { border-collapse: collapse; table-layout: fixed; }
@@ -400,6 +404,7 @@ table.race th, table.race td {
   padding: 6px 6px; text-align: left; white-space: nowrap;
   font-size: 13px; border-bottom: 1px solid rgba(242,237,227,.10);
 }
+table.race thead th, .live-table thead th { position: sticky; top: var(--bar-h, 0px); z-index: 4; background: var(--ground); }
 table.race th {
   font-size: 11px; font-weight: bold; letter-spacing: .14em; color: var(--muted);
 }
@@ -853,7 +858,11 @@ const CONFIG = {
       n.classList.toggle("active", n.getAttribute("href") === "#" + id);
     });
     window.scrollTo(0, 0);
+    if (_pinned) _pinned._update();
   }
+  // height of the top bar, so table headers can pin right under it
+  const setBarH = () => { const b = document.querySelector(".sticky-bar"); if (b) document.documentElement.style.setProperty("--bar-h", b.offsetHeight + "px"); };
+  setBarH(); window.addEventListener("resize", setBarH);
 
   navLinks.forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
@@ -1074,8 +1083,53 @@ function renderStandings(data) {
         draw();
       });
     });
+    pinTableHeader(document.querySelector("#standings-content .table-scroll"));
   }
   draw();
+}
+
+/* ---- pinned table header ----
+   The standings table scrolls sideways inside .table-scroll, which stops a CSS
+   sticky header from pinning to the page. So a copy of the header row floats
+   just under the top bar while the table is on screen, and follows the
+   table's sideways scroll. Taps on its column names go to the real header. */
+var _pinned = null; // var: the startup code renders standings before this line runs
+function pinTableHeader(src) {
+  if (_pinned) { _pinned.remove(); _pinned = null; }
+  if (!src) return;
+  const table = src.querySelector("table"), thead = table && table.tHead;
+  if (!thead) return;
+  const wrap = document.createElement("div");
+  wrap.className = "table-scroll pinned-head";
+  const t = document.createElement("table");
+  t.className = table.className; t.style.width = table.style.width;
+  t.appendChild(thead.cloneNode(true));
+  wrap.appendChild(t);
+  document.body.appendChild(wrap);
+  _pinned = wrap;
+  const realThs = thead.querySelectorAll("th");
+  t.querySelectorAll("th").forEach((th, i) => th.addEventListener("click", () => realThs[i].click()));
+  const bar = document.querySelector(".sticky-bar");
+  const update = () => {
+    if (!document.body.contains(src) || src.offsetParent === null) { wrap.style.display = "none"; return; }
+    const top = bar ? bar.getBoundingClientRect().bottom : 0;
+    const r = src.getBoundingClientRect(), h = thead.getBoundingClientRect().height;
+    const show = thead.getBoundingClientRect().top < top && r.bottom > top + h * 2;
+    wrap.style.display = show ? "" : "none";
+    if (!show) return;
+    wrap.style.top = top + "px";
+    wrap.style.left = r.left + "px";
+    wrap.style.width = src.clientWidth + "px";
+    wrap.scrollLeft = src.scrollLeft;
+  };
+  src.addEventListener("scroll", update, { passive: true });
+  if (!pinTableHeader._bound) {
+    pinTableHeader._bound = true;
+    window.addEventListener("scroll", () => _pinned && _pinned._update(), { passive: true });
+    window.addEventListener("resize", () => _pinned && _pinned._update());
+  }
+  wrap._update = update;
+  update();
 }
 /* ---- playoff race ----
    Everything here is FINALIZED weeks only (scores.json `race`), so points back,
