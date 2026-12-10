@@ -311,3 +311,10 @@ New findings that matter for the BDI playoffs:
 - Christian Watson / Matthew Golden (GB) breakouts; Trey McBride TE1; Isaiah Likely TE2.
 - Michael Pittman Jr. (now PIT), Tyreek Hill (no team in Sleeper data).
 - Kenneth Walker III status after his Week 13 return (17.5 pts).
+
+## Recap v3 (Dec 10, afternoon)
+- Winless Bowl: Week 8, tteague (0-7) beat Aray (0-7) 124.68 to 86.28. Computed in build_recap.py, not typed.
+- Correction: v2 said WPlummer had clinched. The site's odds after Week 13 are 0.998, not 1: it misses only if
+  calebterry falls out of the top two in points and jsjoslin18 wins and outscores WPlummer by about 43.
+- Correction: v2 called danodell alive. Site odds after Week 13 are 0 (it would need about 200 points on the FJJ/ptomp winner).
+- Playoff status now comes from data (race odds before Week 14, the site's rule after). Bubble teams carry IN and OUT endings.

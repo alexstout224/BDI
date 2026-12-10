@@ -1,5 +1,6 @@
 {
  "through_week": 13,
+ "final": false,
  "avg_pts_by_round": {
   "1": 202.3,
   "2": 132.8,
@@ -98,16 +99,114 @@
    ]
   ]
  },
- "same_first_round_players": 11,
- "top36_avg_pick_gap": 4.5,
- "weekly_high_avg": 156.9,
- "weekly_3rd_avg": 138.2,
+ "status": {
+  "Gonedge": {
+   "status": "OUT",
+   "via": null
+  },
+  "troytan": {
+   "status": "LONG SHOT",
+   "via": null
+  },
+  "Dilliams44": {
+   "status": "IN",
+   "via": null
+  },
+  "prettyboypierce870": {
+   "status": "OUT",
+   "via": null
+  },
+  "Free Josh Jacobs": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "danodell": {
+   "status": "OUT",
+   "via": null
+  },
+  "Aray": {
+   "status": "OUT",
+   "via": null
+  },
+  "ptomp": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "tteague": {
+   "status": "OUT",
+   "via": null
+  },
+  "BW(B)BS": {
+   "status": "OUT",
+   "via": null
+  },
+  "calebjbauer": {
+   "status": "IN",
+   "via": null
+  },
+  "tonymonster": {
+   "status": "IN",
+   "via": null
+  },
+  "Stout870": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "Justintime85": {
+   "status": "OUT",
+   "via": null
+  },
+  "jsjoslin18": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "nnjrh": {
+   "status": "OUT",
+   "via": null
+  },
+  "BowB4MePeasant777": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "My Njigba Allen": {
+   "status": "LONG SHOT",
+   "via": null
+  },
+  "caleb028": {
+   "status": "OUT",
+   "via": null
+  },
+  "WPlummer": {
+   "status": "ALIVE",
+   "via": null
+  },
+  "calebterry": {
+   "status": "IN",
+   "via": null
+  },
+  "Jumb0Sm00th": {
+   "status": "OUT",
+   "via": null
+  },
+  "mbrashear": {
+   "status": "LONG SHOT",
+   "via": null
+  },
+  "Stout265": {
+   "status": "OUT",
+   "via": null
+  }
+ },
  "teams": {
   "tonymonster": {
    "name": "tonymonster",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 12,
    "w": 9,
    "l": 4,
+   "t": 0,
+   "rec": "9-4",
    "pw": 125.3,
    "pts": 1628.9,
    "sd": 25.137,
@@ -120,16 +219,25 @@
    "exp_w": 8.652,
    "pre_rank": 20,
    "proj": 111.3,
+   "pre_title": "+4950",
    "old": null,
-   "status": "IN",
+   "odds": 1,
+   "odds_in": 1,
    "rank": 1,
-   "lg_rank": 1
+   "lg_rank": 1,
+   "status": "IN",
+   "lean": "IN",
+   "via": null
   },
   "calebterry": {
    "name": "calebterry",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 9,
    "w": 10,
    "l": 3,
+   "t": 0,
+   "rec": "10-3",
    "pw": 124.383,
    "pts": 1616.98,
    "sd": 14.436,
@@ -142,16 +250,25 @@
    "exp_w": 9.391,
    "pre_rank": 8,
    "proj": 115.6,
+   "pre_title": "+2000",
    "old": null,
-   "status": "IN",
+   "odds": 1,
+   "odds_in": 1,
    "rank": 2,
-   "lg_rank": 1
+   "lg_rank": 1,
+   "status": "IN",
+   "lean": "IN",
+   "via": null
   },
   "calebjbauer": {
    "name": "calebjbauer",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 11,
    "w": 10,
    "l": 3,
+   "t": 0,
+   "rec": "10-3",
    "pw": 122.612,
    "pts": 1593.96,
    "sd": 20.212,
@@ -164,16 +281,25 @@
    "exp_w": 8.739,
    "pre_rank": 1,
    "proj": 120.6,
+   "pre_title": "+625",
    "old": null,
-   "status": "IN",
+   "odds": 1,
+   "odds_in": 1,
    "rank": 3,
-   "lg_rank": 2
+   "lg_rank": 2,
+   "status": "IN",
+   "lean": "IN",
+   "via": null
   },
   "Dilliams44": {
    "name": "Dilliams44",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 3,
    "w": 10,
    "l": 3,
+   "t": 0,
+   "rec": "10-3",
    "pw": 122.482,
    "pts": 1592.26,
    "sd": 19.105,
@@ -186,16 +312,25 @@
    "exp_w": 8.739,
    "pre_rank": 3,
    "proj": 117.5,
+   "pre_title": "+1250",
    "old": null,
-   "status": "IN",
+   "odds": 1,
+   "odds_in": 1,
    "rank": 4,
-   "lg_rank": 3
+   "lg_rank": 3,
+   "status": "IN",
+   "lean": "IN",
+   "via": null
   },
   "BowB4MePeasant777": {
    "name": "BowB4MePeasant777",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 5,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 121.597,
    "pts": 1580.76,
    "sd": 22.727,
@@ -208,16 +343,25 @@
    "exp_w": 8.696,
    "pre_rank": 5,
    "proj": 117.0,
+   "pre_title": "+1350",
    "old": null,
-   "status": "ALIVE",
+   "odds": 0.674,
+   "odds_in": 0.674,
    "rank": 5,
-   "lg_rank": 2
+   "lg_rank": 2,
+   "status": "ALIVE",
+   "lean": null,
+   "via": null
   },
   "Stout870": {
    "name": "Stout870",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 1,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 121.252,
    "pts": 1576.28,
    "sd": 25.452,
@@ -230,16 +374,25 @@
    "exp_w": 8.304,
    "pre_rank": 2,
    "proj": 118.4,
+   "pre_title": "+1150",
    "old": null,
-   "status": "ALIVE",
+   "odds": 0.598,
+   "odds_in": 0.598,
    "rank": 6,
-   "lg_rank": 3
+   "lg_rank": 3,
+   "status": "ALIVE",
+   "lean": null,
+   "via": null
   },
   "My Njigba Allen": {
    "name": "My Njigba Allen",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 6,
    "w": 6,
    "l": 7,
+   "t": 0,
+   "rec": "6-7",
    "pw": 116.238,
    "pts": 1511.1,
    "sd": 23.294,
@@ -252,16 +405,25 @@
    "exp_w": 7.174,
    "pre_rank": 21,
    "proj": 110.3,
+   "pre_title": "+5750",
    "old": "BeardedLegend",
-   "status": "OUT",
+   "odds": 0.001,
+   "odds_in": 0.001,
    "rank": 7,
-   "lg_rank": 4
+   "lg_rank": 4,
+   "status": "LONG SHOT",
+   "lean": "OUT",
+   "via": null
   },
   "Free Josh Jacobs": {
    "name": "Free Josh Jacobs",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 5,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 116.169,
    "pts": 1510.2,
    "sd": 27.388,
@@ -274,16 +436,25 @@
    "exp_w": 7.087,
    "pre_rank": 6,
    "proj": 116.2,
+   "pre_title": "+1700",
    "old": "Tractorcito",
-   "status": "ALIVE",
+   "odds": 0.502,
+   "odds_in": 0.502,
    "rank": 8,
-   "lg_rank": 4
+   "lg_rank": 4,
+   "status": "ALIVE",
+   "lean": null,
+   "via": null
   },
   "ptomp": {
    "name": "ptomp",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 8,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 115.786,
    "pts": 1505.22,
    "sd": 20.049,
@@ -296,16 +467,25 @@
    "exp_w": 7.522,
    "pre_rank": 15,
    "proj": 112.7,
+   "pre_title": "+3500",
    "old": null,
-   "status": "ALIVE",
+   "odds": 0.497,
+   "odds_in": 0.497,
    "rank": 9,
-   "lg_rank": 5
+   "lg_rank": 5,
+   "status": "ALIVE",
+   "lean": null,
+   "via": null
   },
   "WPlummer": {
    "name": "WPlummer",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 8,
    "w": 9,
    "l": 4,
+   "t": 0,
+   "rec": "9-4",
    "pw": 115.185,
    "pts": 1497.4,
    "sd": 22.464,
@@ -318,16 +498,25 @@
    "exp_w": 7.217,
    "pre_rank": 9,
    "proj": 114.7,
+   "pre_title": "+2150",
    "old": null,
-   "status": "IN",
+   "odds": 0.998,
+   "odds_in": 0.998,
    "rank": 10,
-   "lg_rank": 5
+   "lg_rank": 5,
+   "status": "ALIVE",
+   "lean": "IN",
+   "via": null
   },
   "jsjoslin18": {
    "name": "jsjoslin18",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 3,
    "w": 8,
    "l": 5,
+   "t": 0,
+   "rec": "8-5",
    "pw": 111.888,
    "pts": 1454.54,
    "sd": 19.483,
@@ -340,16 +529,25 @@
    "exp_w": 7.304,
    "pre_rank": 16,
    "proj": 112.9,
+   "pre_title": "+3650",
    "old": null,
-   "status": "ALIVE",
+   "odds": 0.67,
+   "odds_in": 0.67,
    "rank": 11,
-   "lg_rank": 6
+   "lg_rank": 6,
+   "status": "ALIVE",
+   "lean": null,
+   "via": null
   },
   "BW(B)BS": {
    "name": "BW(B)BS",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 10,
    "w": 6,
    "l": 7,
+   "t": 0,
+   "rec": "6-7",
    "pw": 111.468,
    "pts": 1449.08,
    "sd": 20.862,
@@ -362,16 +560,25 @@
    "exp_w": 6.565,
    "pre_rank": 14,
    "proj": 113.0,
+   "pre_title": "+3250",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 12,
-   "lg_rank": 6
+   "lg_rank": 6,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "prettyboypierce870": {
    "name": "prettyboypierce870",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 4,
    "w": 6,
    "l": 7,
+   "t": 0,
+   "rec": "6-7",
    "pw": 111.443,
    "pts": 1448.76,
    "sd": 21.487,
@@ -384,16 +591,25 @@
    "exp_w": 7.087,
    "pre_rank": 7,
    "proj": 115.0,
+   "pre_title": "+1750",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 13,
-   "lg_rank": 7
+   "lg_rank": 7,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "Jumb0Sm00th": {
    "name": "Jumb0Sm00th",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 10,
    "w": 6,
    "l": 7,
+   "t": 0,
+   "rec": "6-7",
    "pw": 111.342,
    "pts": 1447.44,
    "sd": 18.378,
@@ -406,16 +622,25 @@
    "exp_w": 6.609,
    "pre_rank": 10,
    "proj": 113.9,
+   "pre_title": "+2350",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 14,
-   "lg_rank": 7
+   "lg_rank": 7,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "mbrashear": {
    "name": "mbrashear",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 11,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 110.483,
    "pts": 1436.28,
    "sd": 17.055,
@@ -428,16 +653,25 @@
    "exp_w": 6.609,
    "pre_rank": 11,
    "proj": 113.8,
+   "pre_title": "+2800",
    "old": null,
-   "status": "LONG SHOT",
+   "odds": 0.059,
+   "odds_in": 0.059,
    "rank": 15,
-   "lg_rank": 8
+   "lg_rank": 8,
+   "status": "LONG SHOT",
+   "lean": null,
+   "via": null
   },
   "troytan": {
    "name": "troytan",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 2,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 110.428,
    "pts": 1435.56,
    "sd": 25.252,
@@ -450,16 +684,25 @@
    "exp_w": 6.391,
    "pre_rank": 19,
    "proj": 110.9,
+   "pre_title": "+4900",
    "old": null,
-   "status": "LONG SHOT",
+   "odds": 0.001,
+   "odds_in": 0.001,
    "rank": 16,
-   "lg_rank": 8
+   "lg_rank": 8,
+   "status": "LONG SHOT",
+   "lean": "OUT",
+   "via": null
   },
   "Stout265": {
    "name": "Stout265",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 12,
    "w": 4,
    "l": 9,
+   "t": 0,
+   "rec": "4-9",
    "pw": 103.811,
    "pts": 1349.54,
    "sd": 16.154,
@@ -472,16 +715,25 @@
    "exp_w": 4.783,
    "pre_rank": 24,
    "proj": 108.2,
+   "pre_title": "+10250",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 17,
-   "lg_rank": 9
+   "lg_rank": 9,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "Justintime85": {
    "name": "Justintime85",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 2,
    "w": 4,
    "l": 9,
+   "t": 0,
+   "rec": "4-9",
    "pw": 102.098,
    "pts": 1327.28,
    "sd": 16.428,
@@ -494,16 +746,25 @@
    "exp_w": 5.261,
    "pre_rank": 4,
    "proj": 116.9,
+   "pre_title": "+1300",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 18,
-   "lg_rank": 10
+   "lg_rank": 10,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "caleb028": {
    "name": "caleb028",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 7,
    "w": 6,
    "l": 7,
+   "t": 0,
+   "rec": "6-7",
    "pw": 101.566,
    "pts": 1320.36,
    "sd": 19.563,
@@ -516,16 +777,25 @@
    "exp_w": 5.043,
    "pre_rank": 23,
    "proj": 109.8,
+   "pre_title": "+6950",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 19,
-   "lg_rank": 11
+   "lg_rank": 11,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "danodell": {
    "name": "danodell",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 6,
    "w": 7,
    "l": 6,
+   "t": 0,
+   "rec": "7-6",
    "pw": 100.383,
    "pts": 1304.98,
    "sd": 20.642,
@@ -538,16 +808,25 @@
    "exp_w": 4.739,
    "pre_rank": 17,
    "proj": 112.7,
+   "pre_title": "+3900",
    "old": null,
-   "status": "LONG SHOT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 20,
-   "lg_rank": 9
+   "lg_rank": 9,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "Gonedge": {
    "name": "Gonedge",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 1,
    "w": 4,
    "l": 9,
+   "t": 0,
+   "rec": "4-9",
    "pw": 99.717,
    "pts": 1296.32,
    "sd": 16.251,
@@ -560,16 +839,25 @@
    "exp_w": 4.826,
    "pre_rank": 18,
    "proj": 112.3,
+   "pre_title": "+4050",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 21,
-   "lg_rank": 10
+   "lg_rank": 10,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "tteague": {
    "name": "tteague",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 9,
    "w": 3,
    "l": 10,
+   "t": 0,
+   "rec": "3-10",
    "pw": 99.04,
    "pts": 1287.52,
    "sd": 17.478,
@@ -582,16 +870,25 @@
    "exp_w": 4.174,
    "pre_rank": 13,
    "proj": 113.0,
+   "pre_title": "+3150",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 22,
-   "lg_rank": 11
+   "lg_rank": 11,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "nnjrh": {
    "name": "nnjrh",
    "lg": 2,
+   "lid": "1401244219137376256",
+   "rid": 4,
    "w": 4,
    "l": 9,
+   "t": 0,
+   "rec": "4-9",
    "pw": 90.328,
    "pts": 1174.26,
    "sd": 16.332,
@@ -604,16 +901,25 @@
    "exp_w": 2.565,
    "pre_rank": 12,
    "proj": 113.0,
+   "pre_title": "+3000",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 23,
-   "lg_rank": 12
+   "lg_rank": 12,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   },
   "Aray": {
    "name": "Aray",
    "lg": 1,
+   "lid": "1389692043155996674",
+   "rid": 7,
    "w": 2,
    "l": 11,
+   "t": 0,
+   "rec": "2-11",
    "pw": 88.428,
    "pts": 1149.56,
    "sd": 17.291,
@@ -626,10 +932,18 @@
    "exp_w": 2.522,
    "pre_rank": 22,
    "proj": 111.3,
+   "pre_title": "+5900",
    "old": null,
-   "status": "OUT",
+   "odds": 0,
+   "odds_in": 0,
    "rank": 24,
-   "lg_rank": 12
+   "lg_rank": 12,
+   "status": "OUT",
+   "lean": "OUT",
+   "via": null
   }
- }
+ },
+ "refresh_checks": [
+  "Draft mode: Week 14 is not final, so bubble teams show both endings."
+ ]
 }
