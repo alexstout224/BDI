@@ -11,7 +11,7 @@ A running list of things to fix or check before the next season starts.
 - **Playoff Picture report.** The weekly one-page image/PDF (league cards, bubble form, Week 14 slate) is worth automating from the same data for the last two regular-season weeks.
 
 ## Nice to have
-- **Season recap.** `recap/2026/` has the 2026 build (board vs. preseason, team-by-team, playoff preview) and the research log behind it. Reuse the scripts, and start the research log in preseason so injuries get written down as they happen.
+- **Season recap.** `recap/2026/` has the 2026 build (board vs. preseason, team-by-team, playoff preview) and the research log behind it. Reuse the scripts, and start the research log in preseason so injuries get written down as they happen. `zero_scrub.py` lists every player who scored 0 while his team played; run it weekly in season and explain new zeros while the news is fresh. Its bye check uses the current team, so traded or released players need a manual look.
 - **Smaller main data file.** `data/scores.json` holds every team's full roster for every week (~650 KB raw, ~55 KB compressed by Week 11). If it gets slow, move finished weeks' rosters to a separate file loaded only when a past week, team page or player page is opened.
 
 ## History and records (build for 2027)

@@ -68,8 +68,9 @@ form, preseason board deltas) are in `recap-numbers.json`, rebuilt by
   Source: the boston.com A.J. Brown article above.
 - De'Zhaun Stribling (SF) deltoid ligament injury in Week 1, out at least a month.
   Source: https://www.boston.com/sports/new-england-patriots/2026/09/13/new-england-patriots-a-j-brown-injury-update-ir-timeline-ankle-sprain/
-- Justin Jefferson (MIN) ankle injury in Week 3, projected return Week 8.
-  Source: https://www.footballguys.com/article/2026-injury-roundup-week04
+- Justin Jefferson (MIN) ankle injury in Week 3; missed Week 4 only (the earlier note said
+  "projected return Week 8", which was wrong).
+  Source: https://www.nbcsports.com/fantasy/football/player-news/2026-09-27/addison-pops-off-with-jefferson-sidelined
 
 ### Jeremiyah Love, RB, ARI (rookie, No. 3 overall pick): three separate ankle injuries
 - High ankle sprain in his preseason debut (Aug 13). Played Week 1 but missed two games
@@ -80,8 +81,12 @@ form, preseason board deltas) are in `recap-numbers.json`, rebuilt by
 - Sources: https://www.tsn.ca/nfl/article/report-cards-to-place-love-ankle-on-ir/ ·
   https://arizonasports.com/?p=3637214 · https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/jeremiyah-love-has-a-high-ankle-sprain
 
-### Puka Nacua, WR, LAR: hip/psoas early, then PCL + MCL, out for season
-- Psoas (core muscle) injury in camp; missed Week 2 with a hip injury. Hurt his knee
+### Puka Nacua, WR, LAR: hip/groin (Weeks 2-3), then PCL + MCL, out for season
+- Psoas (core muscle) injury in camp. Hurt his hip/groin in the practice before Week 2
+  (listed as hip; McVay called it a groin issue) and was inactive for Weeks 2 and 3.
+  Sources: https://www.nfl.com/news/rams-puka-nacua-doubtful-to-play-sunday-night-broncos ·
+  https://www.nbcsports.com/fantasy/football/player-news/2026-09-27/puka-nacua-inactive-for-week-3-vs-broncos
+- Hurt his knee
   (PCL and MCL) on the final play of the Week 9 win at Washington, a game where he had
   14 catches for 150 yards. IR, then MCL surgery in late November; four-to-five-month
   recovery, out for the season. Also handed a three-game personal-conduct suspension
@@ -275,9 +280,34 @@ form, preseason board deltas) are in `recap-numbers.json`, rebuilt by
 - Searches for these players mix 2025 and earlier seasons in with 2026 (Higgins concussions,
   Tuten finger surgery vs the Jets, Taylor thumb). Check the date on every result.
 
+## Zero-week scrub (Dec 10)
+
+Every rostered player with a 0.0 in a week his team played is in `zero-weeks.md`
+(built by `zero_scrub.py`; reasons and sources in `zero-explanations.json`). Through
+Week 13: 83 full-time players with a zero week; 57 explained, 11 partly explained,
+12 not researched (all late picks or single weeks), 3 depth players.
+
+Corrections the scrub turned up:
+- Puka Nacua also missed Weeks 2 and 3 (hip/groin), not just the knee in Week 9.
+- "J. Price" (SEA) is Jadarian Price, the No. 32 overall pick, not "Jacob Price". Chest/
+  shoulder Week 2, IR for four games, then a torn ACL in practice before Week 13.
+- Justin Jefferson missed one game (Week 4), not four.
+
+New findings that matter for the BDI playoffs:
+- Tyler Shough (NO): separated throwing shoulder (AC joint) in Week 12, out roughly six
+  weeks, not on IR; Spencer Rattler starts. calebjbauer (13.10, IN) and jsjoslin18 (11.12).
+  calebjbauer's other QBs: Kyler Murray (Kirk Cousins has started for MIN since Week 10),
+  Malik Willis (MIA, core muscle, practice window opened before Week 14) and Geno Smith.
+- Jacoby Brissett (BAL) starts until Lamar Jackson returns; Lamar has said he plans to
+  come back this season. jsjoslin18 (16.01) and prettyboypierce870.
+- Aaron Rodgers was benched and then released by PIT (tonymonster 17.04, Stout870 17.04).
+- Brock Purdy (left ankle) missed Week 12 and returned Week 13.
+- Wan'Dale Robinson (TEN) is out for the season (ankle, Week 10).
+
 ## Not yet researched (candidates for the Week 14 refresh)
-- Alec Pierce (IND), 9.7 pts with 10 zero weeks.
+- Single zero weeks in `zero-weeks.md` marked "unresearched" (Rachaad White, Deshaun Watson,
+  Colston Loveland, Xavier Worthy, MarShawn Lloyd, Courtland Sutton, Jalen Coker, Tre Tucker,
+  Kyle Pitts, Kenneth Gainwell, Chris Godwin, Quentin Johnston).
 - Christian Watson / Matthew Golden (GB) breakouts; Trey McBride TE1; Isaiah Likely TE2.
-- De'Zhaun Stribling and Jalen McMillan (0.0 all year).
 - Michael Pittman Jr. (now PIT), Tyreek Hill (no team in Sleeper data).
 - Kenneth Walker III status after his Week 13 return (17.5 pts).

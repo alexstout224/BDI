@@ -118,17 +118,17 @@ BLURB = {
     'troytan': "Took three QBs who are now top 10: <b>Brock Purdy</b> (10.02, QB4), <b>C.J. Stroud</b> (14.02, QB5) and <b>Bryce Young</b> (16.02, QB10). Best ball only starts one. <b>Christian Watson</b> (5.11) is the WR4. Brock Bowers (2.02) and Justin Jefferson (1.11) both lost time to injuries.",
     'danodell': "The autodraft: 17th on the preseason board, 9th in League 1 in points, and 7-6 anyway. Its .365 all-play is worth about five wins, the luckiest record in the tournament. <b>Bijan Robinson</b> (1.02) and <b>Drake London</b> (2.11) carried it. Jalen Hurts (7.02) was lost to blood clots in October.",
     'Gonedge': "<b>James Cook</b> (1.09, RB7), <b>Tetairoa McMillan</b> (3.09, WR9) and <b>Tony Pollard</b> (7.09, RB13) all hit. <b>De'Von Achane</b> (2.04) tore his ACL in Week 3 and <b>Jaxson Dart</b> (10.04) was lost for the year in Week 2.",
-    'tteague': "<b>Puka Nacua</b> (1.06) was the WR4 through Week 9, then hurt his knee on the last play of that game; his season is over. Colston Loveland (3.06) is the TE18 and Omarion Hampton (2.07) the RB25. 14 points a week under its preseason projection.",
-    'Aray': "<b>Saquon Barkley</b> (1.12) fought a stinger, a hamstring and his back and is the RB28. Jacob Price (4.01) has 41 points and Alec Pierce (7.12) 10. <b>Harold Fannin</b> (6.01) is the TE6. 23 points a week under its projection, the furthest of any team. Got its spoiler win in Week 13: 127.8 against ptomp.",
+    'tteague': "<b>Puka Nacua</b> (1.06) missed Weeks 2 and 3 with a hip/groin injury and was still the WR4 through Week 9, then hurt his knee on the last play of that game; his season is over. Colston Loveland (3.06) is the TE18 and Omarion Hampton (2.07) the RB25. 14 points a week under its preseason projection.",
+    'Aray': "<b>Saquon Barkley</b> (1.12) fought a stinger, a hamstring and his back and is the RB28. Jadarian Price (4.01) has 41 points and Alec Pierce (7.12) 10. <b>Harold Fannin</b> (6.01) is the TE6. 23 points a week under its projection, the furthest of any team. Got its spoiler win in Week 13: 127.8 against ptomp.",
     # League 2
     'calebterry': "8th on the preseason board, first in League 2 in points, and the steadiest team in the tournament. It waited until round 9 for a QB and found <b>Jordan Love</b> at 12.07 (QB6). <b>Amon-Ra St. Brown</b> (1.06) is the WR5, and Tony Pollard (7.06), Blake Corum (8.07), Travis Kelce (11.06) and Emmett Johnson (13.06) all paid off.",
     'BowB4MePeasant777': "<b>Bijan Robinson</b> (1.02), <b>Javonte Williams</b> (round 2) and <b>Dak Prescott</b> (7.02, QB2) have 630 counted points between them. 130 a week over the last four, the best in League 2. Its .669 all-play is worth almost nine wins; it has seven, the unluckiest record in the tournament. Jayden Reed (8.11) and Jaxson Dart (9.02) were gone by Week 2.",
-    'Stout870': "Preseason No. 2, and the best team in the tournament through Week 9 at 132 a week. Then <b>Puka Nacua</b> (1.04) was lost in Week 9 and <b>Brock Bowers</b> (2.09) hurt his ankle in Week 10. <b>Tee Higgins</b> (hamstring), <b>Bhayshul Tuten</b> (ankle/foot) and <b>Parker Washington</b> (shoulder) all missed Weeks 12 and 13. 96 a week since Week 9.",
+    'Stout870': "Preseason No. 2, and the best team in the tournament through Week 9 at 132 a week. Then <b>Puka Nacua</b> (1.04), who had already missed Weeks 2 and 3, was lost in Week 9 and <b>Brock Bowers</b> (2.09) hurt his ankle in Week 10. <b>Tee Higgins</b> (hamstring), <b>Bhayshul Tuten</b> (ankle/foot) and <b>Parker Washington</b> (shoulder) all missed Weeks 12 and 13. 96 a week since Week 9.",
     'My Njigba Allen': "21st on the preseason board, 4th in League 2 in points. <b>Jaxon Smith-Njigba</b> (1.07) is the WR1, <b>Josh Allen</b> (2.06) the QB3, <b>Isaiah Likely</b> (12.06) the TE2 and <b>C.J. Stroud</b> (15.07) the QB5. Its .552 all-play matches WPlummer's .555. WPlummer is 9-4 and in; My Njigba Allen is 6-7 and out.",
     'WPlummer': "<b>Jahmyr Gibbs</b> (1.01) and <b>Joe Burrow</b> (5.01): the RB1 and the QB1, 597 counted points between them. Clinched in Week 13 by coming back from 15 down on Monday night against jsjoslin18.",
     'jsjoslin18': "Opened RB, RB, RB: Omarion Hampton (1.12), <b>Kenneth Walker</b> (2.01) and Travis Etienne (3.12). Walker was an Offensive Player of the Year candidate at midseason, missed Weeks 10 to 12 with a groin injury, and came back with 17.5 in Week 13. <b>Matthew Golden</b> (10.01) is the WR6.",
     'Jumb0Sm00th': "<b>Christian McCaffrey</b> (1.08, RB2), <b>Ashton Jeanty</b> (2.05) and <b>Christian Watson</b> (5.08, WR4) delivered, and <b>Brock Purdy</b> (10.05) took over at QB after Lamar Jackson (3.08) got hurt. TreVeyon Henderson (6.05) has 31 points.",
-    'mbrashear': "<b>CeeDee Lamb</b> (1.09) and <b>George Pickens</b> (3.09) delivered, and so did <b>Harold Fannin</b> (9.09, TE6) and <b>Jared Goff</b> (10.04, QB8). De'Von Achane (2.04, torn ACL), Colston Loveland (4.04) and Jacob Price (5.09) did not.",
+    'mbrashear': "<b>CeeDee Lamb</b> (1.09) and <b>George Pickens</b> (3.09) delivered, and so did <b>Harold Fannin</b> (9.09, TE6) and <b>Jared Goff</b> (10.04, QB8). De'Von Achane (2.04, torn ACL), Colston Loveland (4.04) and Jadarian Price (5.09) did not.",
     'Stout265': "Last on the preseason board, 17th in points. <b>Jonathan Taylor</b> (1.05) and <b>Trey McBride</b> (3.05, TE1) held up, and rookie <b>Jonah Coleman</b> (14.08) took over in Denver and added 116. <b>A.J. Brown</b> (2.08) and <b>Terry McLaurin</b> (5.05) have 57 points combined, and Drake Maye (4.08) broke his fibula in Week 10.",
     'Justintime85': "4th on the preseason board, 18th in points: the biggest drop in the tournament. <b>James Cook</b> (1.10) and <b>Bucky Irving</b> (5.10) are top-seven backs. <b>Jalen Hurts</b> (6.03) never counted before blood clots ended his season, Michael Pittman (9.10) has 18 points and Kyler Murray (11.10) 74. Bryce Young (15.10) saved the QB spot.",
     'caleb028': "<b>Chuba Hubbard</b> (10.02) was drafted as the RB37 and is the RB3. <b>Matthew Stafford</b> (9.11) counted 11 times at QB. <b>Justin Herbert</b> (4.02, QB22) and <b>Saquon Barkley</b> (1.11, RB28) were the problem.",
@@ -148,11 +148,11 @@ MISSES = {
     'danodell': ["Jalen Hurts"],
     'Gonedge': ["De'Von Achane", "Jaxson Dart"],
     'tteague': ["Puka Nacua", "Colston Loveland", "Omarion Hampton"],
-    'Aray': ["Saquon Barkley", "Jacob Price", "Alec Pierce"],
+    'Aray': ["Saquon Barkley", "Jadarian Price", "Alec Pierce"],
     'BowB4MePeasant777': ["Jayden Reed", "Jaxson Dart"],
     'Stout870': ["Puka Nacua", "Brock Bowers", "Tee Higgins", "Bhayshul Tuten", "Parker Washington"],
     'Jumb0Sm00th': ["Lamar Jackson", "TreVeyon Henderson"],
-    'mbrashear': ["De'Von Achane", "Colston Loveland", "Jacob Price"],
+    'mbrashear': ["De'Von Achane", "Colston Loveland", "Jadarian Price"],
     'Stout265': ["A.J. Brown", "Terry McLaurin", "Drake Maye"],
     'Justintime85': ["Jalen Hurts", "Michael Pittman", "Kyler Murray"],
     'caleb028': ["Justin Herbert", "Saquon Barkley"],
@@ -174,7 +174,7 @@ def mark(key, text):
 
 WATCH = {
     'tonymonster': "Tee Higgins (hamstring) missed Weeks 12 and 13. Emmett Johnson had 4.5 in Week 13, Walker's first game back.",
-    'calebjbauer': "CeeDee Lamb has 16.9 or more in each of the last three weeks. Swung from 168.2 in Week 12 to 86.0 in Week 13.",
+    'calebjbauer': "QB room is thin: Tyler Shough separated his throwing shoulder in Week 12 (about six weeks), Kirk Cousins has replaced Kyler Murray, and Malik Willis is just back at practice. Geno Smith (18.03) is the other option.",
     'Dilliams44': "Joe Burrow played through an ankle injury in Week 13 and had his low of the year (10.2). Gibbs has 92.5 points the last three weeks.",
     'calebterry': "Steadiest team in the tournament. Emmett Johnson had 4.5 in Week 13, Walker's first game back.",
     'WPlummer': "Same Gibbs and Burrow core as Dilliams44. Burrow's ankle is the one to watch.",
@@ -182,7 +182,7 @@ WATCH = {
     'Stout870': "Higgins, Tuten and Washington all missed Weeks 12 and 13; Bowers hasn't played since Week 10.",
     'Free Josh Jacobs': "Kenneth Walker (17.5) and Josh Jacobs (9.2) both played in Week 13. Davante Adams hasn't played since Week 6.",
     'ptomp': "Drake Maye is out (fibula). Bo Nix is the QB.",
-    'jsjoslin18': "Kenneth Walker is back from his groin injury (17.5 in Week 13). Davante Adams hasn't played since Week 6.",
+    'jsjoslin18': "Kenneth Walker is back (17.5 in Week 13). QBs Tyler Shough (shoulder) and Malik Willis (core) are hurt, and Jacoby Brissett starts only until Lamar Jackson returns.",
 }
 
 # ---------------------------------------------------------------- html
