@@ -8,8 +8,8 @@ const path = require('path');
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
   await p.goto(src);
-  const names = ['1-recap', '2-league-1', '3-league-2', '4-playoff-preview'];
-  const ids = ['p1', 'p2', 'p3', 'p4'];
+  const names = ['1-recap', '2-league-1', '3-league-2', '4-awards', '5-playoff-preview'];
+  const ids = ['p1', 'p2', 'p3', 'p4', 'p5'];
   const heights = [];
   for (let i = 0; i < ids.length; i++) {
     const el = await p.$('#' + ids[i]);

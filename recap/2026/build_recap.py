@@ -80,97 +80,131 @@ numbers = dict(
 )
 json.dump(numbers, open(os.path.join(HERE, 'recap-numbers.json'), 'w'), indent=1)
 
+# ---------------------------------------------------------------- player ranks
+# now_rank: season points rank at the position across every rostered player (both leagues)
+# draft_rank: order the position came off the board in that league's draft
+import re
+uniq_p = {}
+for o in P:
+    uniq_p.setdefault(o['id'], o)
+now_rank = {}
+for pos in ('QB', 'RB', 'WR', 'TE'):
+    for i, o in enumerate(sorted([o for o in uniq_p.values() if o['p'] == pos], key=lambda o: -o['pts'])):
+        now_rank[o['id']] = i + 1
+draft_rank = {}
+for lg in ('League 1', 'League 2'):
+    seen = {}
+    for o in sorted([o for o in P if o['league'] == lg and o.get('pick')], key=lambda o: o['pick']):
+        seen[o['p']] = seen.get(o['p'], 0) + 1
+        draft_rank[(lg, o['id'])] = seen[o['p']]
+rows_by_team = {}
+for o in P:
+    rows_by_team.setdefault(o['team'], []).append(o)
+
+
+def find(team, short, pos=None):
+    c = [o for o in rows_by_team[team] if o['n'] == short and (pos is None or o['p'] == pos)]
+    assert len(c) == 1, (team, short, pos, len(c))
+    return c[0]
+
+
+def pick_lab(o):
+    r = o['rd']
+    return f"{r}.{o['pick'] - (r - 1) * 12:02d}"
+
+
+def dr(team, short, pos=None):  # drafted rank label, e.g. WR8
+    o = find(team, short, pos); return f"{o['p']}{draft_rank[(o['league'], o['id'])]}"
+
+
+def nr(team, short, pos=None):  # current rank label, e.g. WR87
+    o = find(team, short, pos); return f"{o['p']}{now_rank[o['id']]}"
+
+
+TOK = re.compile(r'\[\[(!?)([^|\]]+)(?:\|([^\]]+))?\]\]')
+
+
+def render(text, team=None):
+    """[[Name|short]] -> gold name + 'pick · drafted rank -> current rank' tag.
+    [[!Name|short]] -> blue (missed or hurt). short may carry ':POS' and '@team'.
+    [[Name]] with no short -> name only."""
+    def sub(m):
+        el = 'em' if m.group(1) == '!' else 'b'
+        name, ref = m.group(2), m.group(3)
+        if not ref:
+            return f'<{el}>{name}</{el}>'
+        tm = team
+        if '@' in ref:
+            ref, tm = ref.split('@')
+        pos = None
+        if ':' in ref:
+            ref, pos = ref.split(':')
+        o = find(tm, ref, pos)
+        tag = (f"{pick_lab(o)} · {o['p']}{draft_rank[(o['league'], o['id'])]} &rarr; {o['p']}{now_rank[o['id']]}")
+        return f'<{el}>{name}</{el}> <span class="tg">{tag}</span>'
+    return TOK.sub(sub, text)
+
+
 # ---------------------------------------------------------------- hand-written text
 TRENDS = [
     ("Round 2 was a minefield",
-     f"Round 1 averaged {rounds[1]:.0f} points. Round 2 averaged {rounds[2]:.0f}, about the same as round 5 ({rounds[5]:.0f}), "
-     "and five of its 24 picks have under 60 points: <b>De'Von Achane</b> twice (torn ACL, Week 3), <b>A.J. Brown</b> twice "
-     "(high ankle sprain in Week 1, then knee and hamstring) and <b>Jeremiyah Love</b> (three separate ankle injuries as a rookie)."),
+     f"Round 1 averaged {rounds[1]:.0f} points. Round 2 averaged {rounds[2]:.0f}, about what round 5 did ({rounds[5]:.0f}). "
+     "Five second-rounders have under 60 points: [[!De'Von Achane]] twice (torn ACL), [[!A.J. Brown]] twice and [[!Jeremiyah Love]]. "
+     f"A.J. Brown went 2.08 in both leagues, as the {dr('prettyboypierce870','A. Brown')} and the {dr('Stout265','A. Brown')}. "
+     f"He is the {nr('Stout265','A. Brown')}. That is not a typo."),
     ("League 2 went QB early. It didn't pay.",
      "League 2 took eight QBs in the first six rounds; League 1 took four. Six teams used a round 2 to 4 pick on a QB, and "
-     "all six are out of the playoffs. The top three scoring teams in each league all waited until round 6 or later."),
+     "all six are out. The top three scorers in each league all waited until round 6 or later. Consider this the annual "
+     "reminder that QB is the deepest position in best ball. Everyone will ignore it again next August."),
     ("The QBs that won came late",
-     "<b>Joe Burrow</b> (QB1) went 5.01 and 6.12. <b>Dak Prescott</b> (QB2) went in round 7 in both leagues, "
-     "<b>Brock Purdy</b> (QB4) in round 10 in both and <b>C.J. Stroud</b> (QB5) in rounds 14 and 15. Meanwhile "
-     "Lamar Jackson (ankle, then a broken thumb), Jalen Hurts (blood clots) and Drake Maye (broken fibula) went down."),
+     f"[[Joe Burrow]] went as the {dr('Dilliams44','J. Burrow')} and {dr('WPlummer','J. Burrow')} and is the {nr('WPlummer','J. Burrow')}. "
+     f"[[Dak Prescott]] (drafted {dr('tonymonster','D. Prescott')} and {dr('BowB4MePeasant777','D. Prescott')}) is the {nr('tonymonster','D. Prescott')}, "
+     f"[[Brock Purdy]] ({dr('troytan','B. Purdy')}, {dr('Jumb0Sm00th','B. Purdy')}) the {nr('troytan','B. Purdy')} and "
+     f"[[C.J. Stroud]] ({dr('troytan','C. Stroud')}, {dr('My Njigba Allen','C. Stroud')}) the {nr('troytan','C. Stroud')}. "
+     f"[[!Lamar Jackson]] went as the {dr('Jumb0Sm00th','L. Jackson')} in both leagues. He is the {nr('Jumb0Sm00th','L. Jackson')}."),
     ("The steals were in the back half",
-     "<b>Chuba Hubbard</b> was drafted as the RB35 and RB37 and is the RB3. <b>Matthew Golden</b>: drafted WR50 and WR47, now WR6. "
-     "<b>Isaiah Likely</b>: TE12 and TE15, now TE2. Rookie <b>Emmett Johnson</b> went 14.09 and 13.06, to the two teams that lead "
-     "the tournament in points, and filled in for Kenneth Walker in Kansas City."),
+     f"[[Chuba Hubbard]] went as the {dr('prettyboypierce870','C. Hubbard')} and {dr('caleb028','C. Hubbard')} and is the {nr('caleb028','C. Hubbard')}. "
+     f"[[Matthew Golden]]: {dr('Dilliams44','M. Golden')} and {dr('jsjoslin18','M. Golden')}, now {nr('jsjoslin18','M. Golden')}. "
+     f"[[Isaiah Likely]]: {dr('calebjbauer','I. Likely')} and {dr('My Njigba Allen','I. Likely')}, now {nr('calebjbauer','I. Likely')}. "
+     f"Rookie [[Emmett Johnson]] went as the {dr('tonymonster','E. Johnson')} and {dr('calebterry','E. Johnson')} to tonymonster and calebterry, "
+     "who now lead the tournament in points. Coincidence? Probably. Still."),
     ("Two leagues, one board",
      f"{numbers['same_first_round_players']} of the 12 first-round picks were the same players in both leagues, and the top 36 "
-     f"picks landed {numbers['top36_avg_pick_gap']:.1f} spots apart on average. So the same injuries hit a team in each league: "
-     "Achane went 2.04 in both, A.J. Brown 2.08 in both, Puka Nacua in round 1 in both."),
+     f"picks landed {numbers['top36_avg_pick_gap']:.1f} spots apart on average. Great minds, etc. So the same disasters hit a team "
+     "in each league: Achane went 2.04 in both, A.J. Brown 2.08 in both, Puka Nacua in round 1 in both."),
     ("The schedule picked some winners",
      "danodell, the autodraft, is 7-6 with a .365 all-play: the scores of a five-win team. BowB4MePeasant777 is 7-6 with a "
-     ".669 all-play, closer to nine. WPlummer (.555) is 9-4 and in; My Njigba Allen (.552) is 6-7 and out."),
+     ".669 all-play, closer to nine. WPlummer (.555) is 9-4 and in; My Njigba Allen (.552) is 6-7 and out. Nobody said this was fair."),
 ]
 
 BLURB = {
     # League 1
-    'tonymonster': "20th on the preseason board, first in the tournament in points. <b>Bucky Irving</b> (5.04) is the RB6, <b>Trey McBride</b> (3.04) the TE1, <b>Dak Prescott</b> (7.04) the QB2 and <b>Jordan Love</b> (12.09) the QB6. Rookie <b>Emmett Johnson</b> (14.09) scored 72 points in Weeks 10 to 12 while Kenneth Walker was out. The misses: Brian Thomas Jr. (6.09, 43 points) and De'Zhaun Stribling (9.04), zero points after a Week 1 deltoid injury.",
-    'calebjbauer': "The preseason No. 1, and it held. <b>CeeDee Lamb</b> (1.10) is the WR2, and the value came later: <b>Rhamondre Stevenson</b> (6.03, RB15), <b>Isaiah Likely</b> (10.03, TE2) and <b>Tyler Shough</b> (13.10, QB12). Chase Brown (2.03) is only the RB21 and Jonathon Brooks (8.03) has 10 points, and it didn't matter.",
-    'Dilliams44': "<b>Jahmyr Gibbs</b> (1.01) leads the tournament with 325 points. <b>Joe Burrow</b> came at 6.12 as the fourth QB taken and is the QB1, and <b>Matthew Golden</b> (11.01) is the WR6. That covered for Jeremiyah Love (3.01, 48 points) and David Montgomery (4.12, 68).",
-    'Free Josh Jacobs': "The new name says it. <b>Josh Jacobs</b> (7.08) opened the year on the Commissioner's Exempt List, came back in Week 7 and broke a finger in Week 9. <b>Terry McLaurin</b> (5.08) tore a patellar tendon, <b>Davante Adams</b> (6.05) ruptured a hamstring and <b>Jayden Reed</b> (8.05) had neck surgery. 125.5 a week through Week 9, 95.2 since.",
-    'ptomp': "15th on the preseason board. <b>Javonte Williams</b> (3.03) is the RB5 and <b>George Kittle</b> (7.03) the TE3, with Ja'Marr Chase and Ashton Jeanty steady. <b>Drake Maye</b> (5.03) was the QB4 through Week 9, then broke his fibula in Week 10; Bo Nix (10.10) has the job now.",
-    'BW(B)BS': "<b>Jaxon Smith-Njigba</b> (1.07) is the WR1 and <b>Josh Allen</b> (3.07) the QB3. <b>TreVeyon Henderson</b> (5.07) has 31 points after an ankle injury, a high ankle sprain and a hospital stay. A .505 all-play and a 6-7 record that matches it.",
-    'prettyboypierce870': "<b>Christian McCaffrey</b> (1.05) is the RB2 and <b>Chuba Hubbard</b> (8.08), drafted as the RB35, is the RB3. It wasn't enough: <b>A.J. Brown</b> (2.08) has 18 points, <b>Lamar Jackson</b> (4.08) 79 and Michael Pittman (9.05) 18.",
-    'troytan': "Took three QBs who are now top 10: <b>Brock Purdy</b> (10.02, QB4), <b>C.J. Stroud</b> (14.02, QB5) and <b>Bryce Young</b> (16.02, QB10). Best ball only starts one. <b>Christian Watson</b> (5.11) is the WR4. Brock Bowers (2.02) and Justin Jefferson (1.11) both lost time to injuries.",
-    'danodell': "The autodraft: 17th on the preseason board, 9th in League 1 in points, and 7-6 anyway. Its .365 all-play is worth about five wins, the luckiest record in the tournament. <b>Bijan Robinson</b> (1.02) and <b>Drake London</b> (2.11) carried it. Jalen Hurts (7.02) was lost to blood clots in October.",
-    'Gonedge': "<b>James Cook</b> (1.09, RB7), <b>Tetairoa McMillan</b> (3.09, WR9) and <b>Tony Pollard</b> (7.09, RB13) all hit. <b>De'Von Achane</b> (2.04) tore his ACL in Week 3 and <b>Jaxson Dart</b> (10.04) was lost for the year in Week 2.",
-    'tteague': "<b>Puka Nacua</b> (1.06) missed Weeks 2 and 3 with a hip/groin injury and was still the WR4 through Week 9, then hurt his knee on the last play of that game; his season is over. Colston Loveland (3.06) is the TE18 and Omarion Hampton (2.07) the RB25. 14 points a week under its preseason projection.",
-    'Aray': "<b>Saquon Barkley</b> (1.12) fought a stinger, a hamstring and his back and is the RB28. Jadarian Price (4.01) has 41 points and Alec Pierce (7.12) 10. <b>Harold Fannin</b> (6.01) is the TE6. 23 points a week under its projection, the furthest of any team. Got its spoiler win in Week 13: 127.8 against ptomp.",
+    'tonymonster': "The preseason board had you 20th of 24 at +4950. The board would like to apologize. [[Bucky Irving|B. Irving]], [[Trey McBride|T. McBride]], [[Dak Prescott|D. Prescott]] and [[Jordan Love|J. Love]] all blew past their draft slots, and rookie [[Emmett Johnson|E. Johnson]] put up 72 points in the three weeks Kenneth Walker was out. [[!De'Zhaun Stribling|D. Stribling]] has zero points all season. Not barely any. Zero. Didn't matter.",
+    'calebjbauer': "The preseason No. 1, and it held. [[CeeDee Lamb|C. Lamb]] delivered, [[Rhamondre Stevenson|R. Stevenson]] was a round-6 bargain and [[Isaiah Likely|I. Likely]] was a 10th-round home run. Then there's the QB room. You drafted four, which looked like overkill in August and looks like not nearly enough now: [[!Kyler Murray|K. Murray]] got hurt and lost his job to Kirk Cousins, [[!Tyler Shough|T. Shough]] separated his throwing shoulder in Week 12, and [[!Malik Willis|M. Willis]] is just back at practice from a core injury. [[Geno Smith|G. Smith]], the floor is yours.",
+    'Dilliams44': "[[Jahmyr Gibbs|J. Gibbs]] did exactly what a 1.01 is supposed to do, which almost never happens: 325 points, most in the tournament. [[Joe Burrow|J. Burrow]] and [[Matthew Golden|M. Golden]] were the steals. Round 3 and 4 running backs [[!Jeremiyah Love|J. Love]] and [[!David Montgomery|D. Montgomery]] combined for 116 points. Gibbs and Burrow didn't notice.",
+    'Free Josh Jacobs': "Formerly Tractorcito. Renaming your team after your seventh-round running back is a bold move: [[!Josh Jacobs|J. Jacobs]] played three games, broke a finger, and came back with 9.2 in Week 13. Meanwhile [[!Terry McLaurin|T. McLaurin]] (patellar tendon), [[!Davante Adams|D. Adams]] (hamstring) and [[!Jayden Reed|J. Reed]] (neck) all went down. Put up the season high (183.5) in Week 2, then 125.5 a week through Week 9 and 95.2 since. Beat ptomp and all is forgiven.",
+    'ptomp': "15th on the preseason board and one win from the playoffs. [[Javonte Williams|J. Williams]] is one of the best picks in League 1, and [[George Kittle|G. Kittle]] has been great. [[!Drake Maye|D. Maye]] was the QB4 through Week 9, then broke his fibula in Munich, so it's Bo Nix's world now and we're all just living in it. Beat Free Josh Jacobs and you're in.",
+    'BW(B)BS': "Had the WR1 in [[Jaxon Smith-Njigba|J. Smith-Njigba]] and the QB3 in [[Josh Allen|J. Allen]] and still went 6-7. [[!TreVeyon Henderson|T. Henderson]] gave you 31 points in 13 weeks, and [[!Courtland Sutton|C. Sutton]] didn't do much better. The .505 all-play says you got exactly what you deserved, which is somehow worse than bad luck.",
+    'prettyboypierce870': "The RB2 and the RB3 on one roster: [[Christian McCaffrey|C. McCaffrey]], and [[Chuba Hubbard|C. Hubbard]]. Meanwhile [[!A.J. Brown|A. Brown]], [[!Lamar Jackson|L. Jackson]] and [[!Michael Pittman Jr.|M. Pittman Jr.]] combined for 115 points. Two great backs can only carry so much. 6-7, out.",
+    'troytan': "Drafted three QBs who are all top 10: [[Brock Purdy|B. Purdy]], [[C.J. Stroud|C. Stroud]] and [[Bryce Young|B. Young]]. Best ball counts one a week. The other two mostly watched. [[Christian Watson|C. Watson]] was a fifth-round steal. [[!Brock Bowers|B. Bowers]] and [[!Jaylen Waddle|J. Waddle]] were not what you paid for. Alive only with a win and about 70 points of help.",
+    'danodell': "The autodraft is 7-6 and has a better record than 11 human beings. Let that sit. The software took [[Bijan Robinson|B. Robinson]] and [[Drake London|D. London]], found [[Blake Corum|B. Corum]], and then got lucky: a .365 all-play is about five wins of scoring. [[!Jalen Hurts|J. Hurts]] was lost to blood clots in October. 20th of 24 in points and still alive. Technically.",
+    'Gonedge': "Four QBs drafted: [[!Jaxson Dart|J. Dart]] (knee, done in Week 2), [[!Justin Herbert|J. Herbert]] (a concussion, on a 1-9 team), Marcus Mariota, and Tua Tagovailoa, who has negative 0.6 points. Negative. [[James Cook|J. Cook III]], [[Tetairoa McMillan|T. McMillan]] and [[Tony Pollard|T. Pollard]] all hit, and [[!De'Von Achane|D. Achane]] tore his ACL in Week 3. 4-9.",
+    'tteague': "[[!Puka Nacua|P. Nacua]] missed Weeks 2 and 3, was still the WR4 by Week 9, then hurt his knee on the last play of that game. [[!Colston Loveland|C. Loveland]] and [[!Omarion Hampton|O. Hampton]] never got going. 3-10, 14 points a week under projection, and owner of the lowest winning score of the season: 73.84 over troytan in Week 11. A win's a win.",
+    'Aray': "The board had you 22nd. We knew it might be rough, but holy shit, you exceeded expectations: last in points, 2-11, and the lowest score of the week five times. [[!Saquon Barkley|S. Barkley]] fought a stinger, a hamstring and his back, and [[!Jadarian Price|J. Price]] and [[!Alec Pierce|A. Pierce]] combined for 51 points. [[Harold Fannin|H. Fannin Jr.]] was the one thing that went right. Then you dropped 127.8 on ptomp in Week 13 to wreck their week. Respect.",
     # League 2
-    'calebterry': "8th on the preseason board, first in League 2 in points, and the steadiest team in the tournament. It waited until round 9 for a QB and found <b>Jordan Love</b> at 12.07 (QB6). <b>Amon-Ra St. Brown</b> (1.06) is the WR5, and Tony Pollard (7.06), Blake Corum (8.07), Travis Kelce (11.06) and Emmett Johnson (13.06) all paid off.",
-    'BowB4MePeasant777': "<b>Bijan Robinson</b> (1.02), <b>Javonte Williams</b> (round 2) and <b>Dak Prescott</b> (7.02, QB2) have 630 counted points between them. 130 a week over the last four, the best in League 2. Its .669 all-play is worth almost nine wins; it has seven, the unluckiest record in the tournament. Jayden Reed (8.11) and Jaxson Dart (9.02) were gone by Week 2.",
-    'Stout870': "Preseason No. 2, and the best team in the tournament through Week 9 at 132 a week. Then <b>Puka Nacua</b> (1.04), who had already missed Weeks 2 and 3, was lost in Week 9 and <b>Brock Bowers</b> (2.09) hurt his ankle in Week 10. <b>Tee Higgins</b> (hamstring), <b>Bhayshul Tuten</b> (ankle/foot) and <b>Parker Washington</b> (shoulder) all missed Weeks 12 and 13. 96 a week since Week 9.",
-    'My Njigba Allen': "21st on the preseason board, 4th in League 2 in points. <b>Jaxon Smith-Njigba</b> (1.07) is the WR1, <b>Josh Allen</b> (2.06) the QB3, <b>Isaiah Likely</b> (12.06) the TE2 and <b>C.J. Stroud</b> (15.07) the QB5. Its .552 all-play matches WPlummer's .555. WPlummer is 9-4 and in; My Njigba Allen is 6-7 and out.",
-    'WPlummer': "<b>Jahmyr Gibbs</b> (1.01) and <b>Joe Burrow</b> (5.01): the RB1 and the QB1, 597 counted points between them. Clinched in Week 13 by coming back from 15 down on Monday night against jsjoslin18.",
-    'jsjoslin18': "Opened RB, RB, RB: Omarion Hampton (1.12), <b>Kenneth Walker</b> (2.01) and Travis Etienne (3.12). Walker was an Offensive Player of the Year candidate at midseason, missed Weeks 10 to 12 with a groin injury, and came back with 17.5 in Week 13. <b>Matthew Golden</b> (10.01) is the WR6.",
-    'Jumb0Sm00th': "<b>Christian McCaffrey</b> (1.08, RB2), <b>Ashton Jeanty</b> (2.05) and <b>Christian Watson</b> (5.08, WR4) delivered, and <b>Brock Purdy</b> (10.05) took over at QB after Lamar Jackson (3.08) got hurt. TreVeyon Henderson (6.05) has 31 points.",
-    'mbrashear': "<b>CeeDee Lamb</b> (1.09) and <b>George Pickens</b> (3.09) delivered, and so did <b>Harold Fannin</b> (9.09, TE6) and <b>Jared Goff</b> (10.04, QB8). De'Von Achane (2.04, torn ACL), Colston Loveland (4.04) and Jadarian Price (5.09) did not.",
-    'Stout265': "Last on the preseason board, 17th in points. <b>Jonathan Taylor</b> (1.05) and <b>Trey McBride</b> (3.05, TE1) held up, and rookie <b>Jonah Coleman</b> (14.08) took over in Denver and added 116. <b>A.J. Brown</b> (2.08) and <b>Terry McLaurin</b> (5.05) have 57 points combined, and Drake Maye (4.08) broke his fibula in Week 10.",
-    'Justintime85': "4th on the preseason board, 18th in points: the biggest drop in the tournament. <b>James Cook</b> (1.10) and <b>Bucky Irving</b> (5.10) are top-seven backs. <b>Jalen Hurts</b> (6.03) never counted before blood clots ended his season, Michael Pittman (9.10) has 18 points and Kyler Murray (11.10) 74. Bryce Young (15.10) saved the QB spot.",
-    'caleb028': "<b>Chuba Hubbard</b> (10.02) was drafted as the RB37 and is the RB3. <b>Matthew Stafford</b> (9.11) counted 11 times at QB. <b>Justin Herbert</b> (4.02, QB22) and <b>Saquon Barkley</b> (1.11, RB28) were the problem.",
-    'nnjrh': "<b>Ja'Marr Chase</b> (1.03), <b>Chris Olave</b> (3.03) and <b>D'Andre Swift</b> (5.03, RB10) all scored. Jeremiyah Love (2.10), David Montgomery (4.10), Alec Pierce (7.03), De'Zhaun Stribling (8.10) and Jalen McMillan (16.10) have 125 points combined. 12th on the preseason board, 23rd in points.",
+    'calebterry': "Boring in the best way: the steadiest team in the tournament, 10-3, first in League 2. Waited until round 9 for a QB, then found [[Jordan Love|J. Love]]. [[Tony Pollard|T. Pollard]], [[Blake Corum|B. Corum]], [[Travis Kelce|T. Kelce]] and [[Emmett Johnson|E. Johnson]] all outran their draft slots. Nothing to roast here. Annoying.",
+    'BowB4MePeasant777': "Scored like a nine-win team (.669 all-play) and went 7-6, the unluckiest record in the tournament. The schedule owes you an apology. [[Bijan Robinson|B. Robinson]], [[Javonte Williams|J. Williams:RB]] and [[Dak Prescott|D. Prescott]] have 630 counted points between them. [[!Jayden Reed|J. Reed]] and [[!Jaxson Dart|J. Dart]] were done by Week 2. Best last month in League 2, and a 4.5-point lead on Stout870 for the points spot.",
+    'Stout870': "Best team in the tournament through Week 9 at 132 a week. Then the training room took over: [[!Puka Nacua|P. Nacua]] (missed Weeks 2 and 3, done after Week 9), [[!Brock Bowers|B. Bowers]] (ankle), and for the last two weeks [[!Tee Higgins|T. Higgins]], [[!Bhayshul Tuten|B. Tuten]] and [[!Parker Washington|P. Washington]]. Also lost a Week 3 game by 0.36 points. Trails Bow by 4.5 for the points spot. This is fine. Everything is fine.",
+    'My Njigba Allen': "21st on the preseason board, 4th in League 2 in points. [[Jaxon Smith-Njigba|J. Smith-Njigba]] and [[Josh Allen|J. Allen]] did their jobs, and [[Isaiah Likely|I. Likely]] and [[C.J. Stroud|C. Stroud]] were late-round gems. And you're out at 6-7. WPlummer has the same all-play (.555 to your .552) and is 9-4. Your Gold Participation Trophy is on the awards page.",
+    'WPlummer': "Took the RB1 and the QB1 with your first and fifth picks, then let them cook: [[Jahmyr Gibbs|J. Gibbs]] and [[Joe Burrow|J. Burrow]] have 597 counted points. The .555 all-play says about seven wins. The record says nine. Nobody's giving them back. Clinched with a 15-point Monday night comeback.",
+    'jsjoslin18': "Opened RB, RB, RB: [[!Omarion Hampton|O. Hampton]], [[Kenneth Walker|K. Walker III]] and [[!Travis Etienne|T. Etienne Jr.]]. One of three worked, and he missed three weeks with a groin. [[Matthew Golden|M. Golden]] bailed you out. QB room: Shough (shoulder), Willis (core) and Brissett, who keeps the job until Lamar comes back. Beat Jumb0Sm00th and none of that matters yet.",
+    'Jumb0Sm00th': "[[Christian McCaffrey|C. McCaffrey]], [[Christian Watson|C. Watson]] and [[Brock Purdy|B. Purdy]] were great. Then there's [[!Lamar Jackson|L. Jackson]]. The tag says it all. Your 141.16 in Week 1 is the highest losing score of the season, and that kind of tells the story. Spoiler role against jsjoslin18 in Week 14.",
+    'mbrashear': "[[CeeDee Lamb|C. Lamb]], [[George Pickens|G. Pickens]], [[Harold Fannin|H. Fannin Jr.]] and [[Jared Goff|J. Goff]] all hit. [[!De'Von Achane|D. Achane]] and [[!Colston Loveland|C. Loveland]] have 95 points combined. Needs a win over calebterry and a small miracle.",
+    'Stout265': "The preseason board had you dead last at +10250. We figured it'd be ass. It was not ass! 17th of 24, ahead of seven teams. Somebody check on the board. [[Jonathan Taylor|J. Taylor]], [[Trey McBride|T. McBride]] and rookie [[Jonah Coleman|J. Coleman]] held up. [[!A.J. Brown|A. Brown]] and [[!Terry McLaurin|T. McLaurin]] combined for 57 points, and [[!Drake Maye|D. Maye]] broke his fibula.",
+    'Justintime85': "4th on the preseason board, 18th in points: the biggest fall in the tournament. [[James Cook|J. Cook III]] and [[Bucky Irving|B. Irving]] were great. Then [[!Jalen Hurts|J. Hurts]] counted for exactly zero weeks before blood clots ended his season, [[!Michael Pittman Jr.|M. Pittman Jr.]] scored 18 points, and [[!Kyler Murray|K. Murray]] got hurt twice. [[Bryce Young|B. Young]] saved the QB spot, which is a sentence nobody expected to write.",
+    'caleb028': "Landed one of the steals of League 2 with [[Chuba Hubbard|C. Hubbard]], then gave it right back with [[!Justin Herbert|J. Herbert]] and [[!Saquon Barkley|S. Barkley]]. [[Matthew Stafford|M. Stafford]] counted 11 times. 23rd on the preseason board, 19th in points. A moral victory, if you squint.",
+    'nnjrh': "[[Ja'Marr Chase|J. Chase]], [[Chris Olave|C. Olave]] and [[D'Andre Swift|D. Swift]] showed up. Then came [[!Jeremiyah Love]], [[!David Montgomery]], [[!Alec Pierce]], [[!De'Zhaun Stribling]] and [[!Jalen McMillan]]: five picks in the first 16 rounds, 125 points combined, and two of them have zero. 12th on the preseason board, 23rd in points, and the second-lowest all-play in the tournament (.197).",
 }
-
-# Picks that missed or got hurt are shown in blue instead of gold.
-MISSES = {
-    'tonymonster': ["Brian Thomas Jr.", "De'Zhaun Stribling"],
-    'calebjbauer': ["Chase Brown", "Jonathon Brooks"],
-    'Dilliams44': ["Jeremiyah Love", "David Montgomery"],
-    'Free Josh Jacobs': ["Josh Jacobs", "Terry McLaurin", "Davante Adams", "Jayden Reed"],
-    'ptomp': ["Drake Maye"],
-    'BW(B)BS': ["TreVeyon Henderson"],
-    'prettyboypierce870': ["A.J. Brown", "Lamar Jackson", "Michael Pittman"],
-    'troytan': ["Brock Bowers", "Justin Jefferson"],
-    'danodell': ["Jalen Hurts"],
-    'Gonedge': ["De'Von Achane", "Jaxson Dart"],
-    'tteague': ["Puka Nacua", "Colston Loveland", "Omarion Hampton"],
-    'Aray': ["Saquon Barkley", "Jadarian Price", "Alec Pierce"],
-    'BowB4MePeasant777': ["Jayden Reed", "Jaxson Dart"],
-    'Stout870': ["Puka Nacua", "Brock Bowers", "Tee Higgins", "Bhayshul Tuten", "Parker Washington"],
-    'Jumb0Sm00th': ["Lamar Jackson", "TreVeyon Henderson"],
-    'mbrashear': ["De'Von Achane", "Colston Loveland", "Jadarian Price"],
-    'Stout265': ["A.J. Brown", "Terry McLaurin", "Drake Maye"],
-    'Justintime85': ["Jalen Hurts", "Michael Pittman", "Kyler Murray"],
-    'caleb028': ["Justin Herbert", "Saquon Barkley"],
-    'nnjrh': ["Jeremiyah Love", "David Montgomery", "Alec Pierce", "De'Zhaun Stribling", "Jalen McMillan"],
-    '_trend0': ["De'Von Achane", "A.J. Brown", "Jeremiyah Love"],
-    '_trend2': ["Lamar Jackson", "Jalen Hurts", "Drake Maye"],
-}
-
-
-def mark(key, text):
-    for n in MISSES.get(key, []):
-        if f'<b>{n}</b>' in text:
-            text = text.replace(f'<b>{n}</b>', f'<em>{n}</em>', 1)
-        else:
-            assert n in text, (key, n)
-            text = text.replace(n, f'<em>{n}</em>', 1)
-    return text
-
 
 WATCH = {
     'tonymonster': "Tee Higgins (hamstring) missed Weeks 12 and 13. Emmett Johnson had 4.5 in Week 13, Walker's first game back.",
@@ -253,6 +287,12 @@ table.form .r{text-align:right;white-space:nowrap}
 table.form .tm{font-weight:bold;white-space:nowrap}
 table.form .w{color:var(--muted);font-size:11.2px;line-height:1.4;white-space:normal}
 table.form tr.grp td{font-size:9.5px;letter-spacing:.2em;color:var(--gold);font-weight:bold;padding-top:10px;border-bottom:none}
+.tg{font-size:10.5px;color:var(--muted);white-space:nowrap;letter-spacing:.02em;font-weight:normal}
+.aw{background:var(--up);border-radius:6px;padding:11px 13px;border-top:3px solid var(--gold)}
+.aw .t{font-size:10.5px;letter-spacing:.18em;color:var(--gold);font-weight:bold}
+.aw .who{font-size:17px;font-weight:bold;margin:5px 0 2px}
+.aw .num{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.aw p{font-size:12.2px;line-height:1.45}
 footer{margin-top:12px;font-size:10px;color:var(--muted);opacity:.85;text-align:center}
 """
 
@@ -291,21 +331,21 @@ def page_board():
     h.append('<p class="foot">AP is tournament-wide all-play: how often a team\'s weekly score beat each of the other 23. '
              'Free Josh Jacobs was Tractorcito and My Njigba Allen was BeardedLegend on the preseason board.</p>')
     h.append('<div class="sec">WHAT DECIDED IT</div><div class="grid">')
-    for i, (t, p) in enumerate(TRENDS):
-        h.append(f'<div class="card"><div class="t">{t}</div><p>{mark("_trend" + str(i), p)}</p></div>')
+    for t, p in TRENDS:
+        h.append(f'<div class="card"><div class="t">{t}</div><p>{render(p)}</p></div>')
     h.append('</div>')
     return ''.join(h)
 
 
 def page_league(lg):
     h = [header(f'LEAGUE {lg}', 'Where each team drafted well, and what went wrong')]
-    h.append('<p class="lede">Picks shown as round.pick. Positional ranks are season points across both leagues. <b>Gold</b>: picks that hit. <em>Blue</em>: picks that missed or got hurt.</p>')
+    h.append('<p class="lede">How to read the tags: <span class="tg">1.08 · WR5 &rarr; WR55</span> means picked 1.08 as the fifth WR off the board in that league, and now the WR55 in points across both leagues. <b>Gold</b>: picks that hit. <em>Blue</em>: picks that missed or got hurt.</p>')
     for r in sorted([r for r in order if r['lg'] == lg], key=lambda r: -r['pw']):
         cls = {'IN': 'in', 'ALIVE': 'alive'}.get(r['status'], '')
         pre_ = f'preseason #{r["pre_rank"]} &rarr; #{r["rank"]}'
         h.append(f'<div class="team {cls}"><div class="hd"><span class="nm">{E(r["name"])}</span>{chip(r["status"])}'
                  f'<span class="meta"><b>{r["w"]}-{r["l"]}</b> · {r["pw"]:.1f}/wk · {pre_}</span></div>'
-                 f'<p>{mark(r["name"], BLURB[r["name"]])}</p></div>')
+                 f'<p>{render(BLURB[r["name"]], r["name"])}</p></div>')
     return ''.join(h)
 
 
@@ -342,22 +382,107 @@ def page_preview():
     h.append('</table>')
     h.append('<p class="foot">LAST 4 is Weeks 10 to 13. 130+ counts weeks at 130 or more; tonymonster\'s six are the most in the tournament.</p>')
     h.append('<div class="sec">STORYLINES</div><div class="grid">'
-             '<div class="card"><div class="t">The longest shot made it</div><p><b>tonymonster</b> was 20th of 24 on the preseason board and '
-             'enters as the hottest team in the field: 133.6 a week over the last four.</p></div>'
+             '<div class="card"><div class="t">The longest shot made it</div><p><b>tonymonster</b> went off at +4950, 20th of 24 on the preseason board, and '
+             'enters as the hottest team in the field: 133.6 a week over the last four. Someone screenshot that board.</p></div>'
              '<div class="card"><div class="t">Gibbs and Burrow, twice</div><p><b>Dilliams44</b> and <b>WPlummer</b> are both built on the same '
              'RB1 and QB1. That is the top-scoring RB and QB in the tournament, so Burrow\'s ankle matters twice.</p></div>'
-             '<div class="card"><div class="t">The board\'s favorite is in</div><p><b>calebjbauer</b>, the preseason No. 1 at +625, '
-             'is 10-3 and locked in. calebterry, 8th on the board, is the steadiest team in the tournament.</p></div>'
+             '<div class="card"><div class="t">The favorite needs a QB</div><p><b>calebjbauer</b>, the preseason No. 1 at +625, '
+             'is 10-3 and locked in, with Geno Smith as the last healthy-ish QB standing. Every round is a single week. Good luck.</p></div>'
              '<div class="card"><div class="t">The preseason No. 2 is hanging on</div><p><b>Stout870</b> led the tournament through Week 9. It now '
              'trails BowB4MePeasant777 by 4.5 for the points spot, with Higgins, Tuten and Washington hurt.</p></div></div>')
     return ''.join(h)
 
 
+
+
+# ---------------------------------------------------------------- awards (computed, with hand-written jokes)
+games = []  # (week, loser, loser score, winner, winner score)
+for t in T:
+    for k in range(W):
+        o = by[(t['leagueId'], t['opp'][k])]
+        if t['scores'][k] < o['scores'][k]:
+            games.append((k + 1, t['name'].strip(), t['scores'][k], o['name'].strip(), o['scores'][k]))
+closest = min(games, key=lambda g: g[4] - g[2])
+hi_loss = max(games, key=lambda g: g[2])
+lo_win = min(games, key=lambda g: g[4])
+blowout = max(games, key=lambda g: g[4] - g[2])
+all_scores = [(t['scores'][k], k + 1, t['name'].strip()) for t in T for k in range(W)]
+season_hi, season_lo = max(all_scores), min(all_scores)
+from collections import Counter
+lows = Counter(min(T, key=lambda t: t['scores'][k])['name'].strip() for k in range(W))
+low_team, low_n = lows.most_common(1)[0]
+out_best = max([r for r in order if r['status'] == 'OUT'], key=lambda r: r['pw'])
+unlucky = max(order, key=lambda r: r['exp_w'] - r['w'])
+auto = teams['danodell']
+worse_than_auto = sum(r['w'] < auto['w'] for r in order)
+hosp = Counter()
+for o in P:
+    if (o.get('rd') or 99) <= 6:
+        hosp[o['team']] += o['zero_wks']
+hosp_top = hosp.most_common(1)[0][1]
+hosp_teams = [t for t, v in hosp.items() if v == hosp_top]
+tua = [o for o in P if o['n'] == 'T. Tagovailoa']
+strib = [o for o in P if o['n'] == 'D. Stribling']
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+AWARDS = [
+    ("The Gold Participation Trophy", out_best['name'],
+     f"{out_best['pw']:.1f} a week, {ordinal(out_best['lg_rank'])} in League {out_best['lg']} in points, {out_best['w']}-{out_best['l']}",
+     "Best team not playing in the playoffs. Hang it next to the rings you didn't win."),
+    ("Autopilot of the Year", "danodell",
+     f"{auto['w']}-{auto['l']} with a {auto['ap']:.3f}".replace('0.', '.') + " all-play",
+     f"The autodraft has a better record than {worse_than_auto} people who actually showed up to draft. Think about that."),
+    ("The Schedule Owes You Money", unlucky['name'],
+     f"{unlucky['ap']:.3f}".replace('0.', '.') + f" all-play, about {unlucky['exp_w']:.0f} wins of scoring, {unlucky['w']}-{unlucky['l']}",
+     "Scored like a contender, got the record of a coin flip. The schedule had other plans. Still alive, at least."),
+    ("So Close", closest[1],
+     f"Lost {closest[2]:.2f} to {closest[4]:.2f} to {closest[3]}, Week {closest[0]}",
+     f"Lost by {closest[4] - closest[2]:.2f}. One more catch would have done it. One. Now trailing by 4.5 for a playoff spot. Cool cool cool."),
+    ("Wrong Week, Buddy", hi_loss[1],
+     f"{hi_loss[2]:.2f} and a loss to {hi_loss[3]} ({hi_loss[4]:.2f}), Week {hi_loss[0]}",
+     f"The highest losing score of the season, better than {sum(x[0] < hi_loss[2] for x in all_scores)} of the {len(all_scores)} scores posted all year. Just not that one."),
+    ("Ugly Win of the Year", lo_win[3],
+     f"Won {lo_win[4]:.2f} to {lo_win[2]:.2f} over {lo_win[1]}, Week {lo_win[0]}",
+     "The lowest winning score of the season. Nobody remembers how. Nobody wants to."),
+    ("Put It Away", blowout[3],
+     f"{blowout[4]:.2f} to {blowout[2]:.2f} over {blowout[1]}, Week {blowout[0]}",
+     f"Biggest margin of the season: {blowout[4] - blowout[2]:.1f} points. The margin alone outscored {blowout[1]}."),
+    ("Peaked Early", season_hi[2],
+     f"{season_hi[0]:.2f} in Week {season_hi[1]}, the season high",
+     f"Then {teams[season_hi[2]]['last4']:.1f} a week over the last four. The Week 2 tape still slaps, though."),
+    ("The Basement", low_team,
+     f"Lowest score of the week {low_n} times; season low {season_lo[0]:.2f} in Week {season_lo[1]}",
+     "Someone had to do it. You volunteered."),
+    ("Less Than Nothing", "Tua Tagovailoa",
+     f"{tua[0]['pts']:+.1f}".replace("-", "&minus;") + " points, drafted " + " and ".join(f"{pick_lab(o)} by {o['team']}" for o in tua),
+     "Two people spent a draft pick on a player with negative points. That is hard to do. Tip of the cap."),
+    ("Have You Seen This Man?", "De'Zhaun Stribling",
+     f"{strib[0]['pts']:.1f} points, drafted " + " and ".join(f"{pick_lab(o)} by {o['team']}" for o in strib),
+     "Hurt his deltoid in Week 1 and has not been heard from since. If found, please return to tonymonster or nnjrh."),
+    ("The Hospital Wing", " and ".join(hosp_teams),
+     f"{hosp_top} zero weeks each from their first six picks",
+     "Most missed weeks from early picks. The training staff has a reserved parking spot."),
+]
+
+
+def page_awards():
+    h = [header('THE 2026 BDI AWARDS', 'Honoring the achievements nobody asked for')]
+    h.append('<div class="grid">')
+    for t, who, num, joke in AWARDS:
+        h.append(f'<div class="aw"><div class="t">{E(t.upper())}</div><div class="who">{E(who)}</div>'
+                 f'<div class="num">{num}</div><p>{joke}</p></div>')
+    h.append('</div>')
+    return ''.join(h)
+
 doc = (f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>BDI 2026 Season Recap</title><style>{CSS}</style></head><body>'
        f'<section class="page" id="p1">{page_board()}<footer>bigdaminvitational.com</footer></section>'
        f'<section class="page" id="p2">{page_league(1)}<footer>bigdaminvitational.com</footer></section>'
        f'<section class="page" id="p3">{page_league(2)}<footer>bigdaminvitational.com</footer></section>'
-       f'<section class="page" id="p4">{page_preview()}<footer>Through Monday night of Week 13. Injury notes as of Dec 10. · bigdaminvitational.com</footer></section>'
+       f'<section class="page" id="p4">{page_awards()}<footer>bigdaminvitational.com</footer></section>'
+       f'<section class="page" id="p5">{page_preview()}<footer>Through Monday night of Week 13. Injury notes as of Dec 10. · bigdaminvitational.com</footer></section>'
        '</body></html>')
 open(os.path.join(HERE, 'recap.html'), 'w').write(doc)
 print('wrote recap.html and recap-numbers.json')
