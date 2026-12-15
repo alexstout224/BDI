@@ -4,7 +4,7 @@ A running list of things to fix or check before the next season starts.
 
 ## Fixes
 - **Player team history.** Each player's NFL team comes from the weekly player refresh, and every past week is rebuilt with the current team. A player traded mid-season shows his new team (and that team's game slot) in older weeks. Points are not affected. Fix: save the team on each week's roster when the week is final, and stop overwriting it.
-- **Draft picks keyed by player id.** `drafts[leagueId].picks` is keyed by short name, so two players with the same short name on one team share one pick (2026: BowB4MePeasant777's Javonte and Jameson Williams). Key picks by Sleeper player id instead; roster entries already carry the id (`i`).
+- ~~**Draft picks keyed by player id.**~~ Done Dec 15, 2026: `fetch-scores.js` also stores `drafts[leagueId].byId` (Sleeper player id), and the site looks picks up by id first (`draftPick` in index.html), by name as a fallback. Fixes BowB4MePeasant777's Javonte and Jameson Williams sharing one pick. The old by-name `picks` can be dropped next season.
 
 ## Playoff Race model
 - **Add a recency factor.** The odds use whole-season averages, which inflates teams that started hot but have been hurt by injuries since (2026: Stout870, Free Josh Jacobs). Weight recent weeks more, e.g. a half-life of about 3 weeks on the weekly scores before the usual shrink toward the league average. In 2026 testing this moved the odds a few points for the biggest risers and fallers and flipped nothing from in to out. The Week 13 scenario script (`sim.py`, half-life via `HL=3`) already does this and can be ported into `scripts/fetch-scores.js` (`estimateScoringModel`).

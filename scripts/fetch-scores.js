@@ -440,7 +440,7 @@ async function main() {
   const trimMatchups = ms => (ms || []).map(m => ({ roster_id: m.roster_id, matchup_id: m.matchup_id, points: m.points, players_points: m.players_points }));
 
   const allTeams = [];
-  const drafts = {}; // leagueId -> { date, teams, picks: { rosterId: { playerName: [pick_no, round] } } }
+  const drafts = {}; // leagueId -> { date, teams, picks: { rosterId: { playerName: [pick_no, round] } }, byId: { rosterId: { playerId: [pick_no, round] } } }
   const leaguesMeta = [];
   const leaguePairings = []; // per league: { week: [[rosterA, rosterB], ...] }
 
@@ -461,7 +461,9 @@ async function main() {
     // must never break the score update.
     try {
       const cached = prevDrafts[league.id];
-      if (cached && cached.picks && Object.keys(cached.picks).length > 0) {
+      // byId was added in Dec 2026 (two players with the same short name on one roster shared a pick);
+      // a cached draft without it is fetched once more
+      if (cached && cached.picks && Object.keys(cached.picks).length > 0 && cached.byId) {
         drafts[league.id] = cached;
       } else {
         const dl = await fetchJSON(`https://api.sleeper.app/v1/league/${league.id}/drafts`);
@@ -474,6 +476,7 @@ async function main() {
           const ownerToRoster = {};
           rosters.forEach(r => { if (r.owner_id) ownerToRoster[r.owner_id] = r.roster_id; });
           const map = {}; // rosterId -> { playerName: [pick_no, round] }
+          const byId = {}; // rosterId -> { playerId: [pick_no, round] }
           (Array.isArray(picks) ? picks : []).forEach(pk => {
             if (!pk.player_id) return;
             const rid = pk.roster_id || ownerToRoster[pk.picked_by] || (d.slot_to_roster_id && d.slot_to_roster_id[pk.draft_slot]);
@@ -482,11 +485,13 @@ async function main() {
             const name = (info && info.n) || [md.first_name, md.last_name].filter(Boolean).join(' ');
             if (!rid || !name) return;
             (map[rid] = map[rid] || {})[name] = [pk.pick_no, pk.round];
+            (byId[rid] = byId[rid] || {})[pk.player_id] = [pk.pick_no, pk.round];
           });
           drafts[league.id] = {
             date: d.start_time || d.last_picked || d.created || null,
             teams: teamsN,
             picks: map,
+            byId,
           };
           console.log(`  Draft: ${Object.values(map).reduce((a, m) => a + Object.keys(m).length, 0)} picks cached`);
         }
@@ -494,6 +499,8 @@ async function main() {
     } catch (err) {
       console.warn(`  Could not load draft: ${err.message}`);
     }
+    // never lose a draft we already had because Sleeper hiccuped
+    if (!drafts[league.id] && prevDrafts[league.id]) drafts[league.id] = prevDrafts[league.id];
 
     // Per-roster: weekly scores and roster breakdowns
     const weeklyData = {}; // rosterId -> { scores: [], rosters: [] }

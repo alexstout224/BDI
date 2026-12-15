@@ -548,12 +548,32 @@ table.race .od-d { display: inline-block; min-width: 20px; text-align: left; mar
 .pl-head { display:flex; align-items:center; padding:10px 14px 4px; font-size:8px; font-weight:bold; letter-spacing:.12em; color:var(--gold); border-bottom:1px solid rgba(242,237,227,.1); }
 .pl-head .pos-tag { width:26px; flex-shrink:0; }
 .pl-head .player-info { flex:1; }
-.pl-head .pick { width:38px; text-align:right; margin-right:14px; }
+.pl-head .pick { width:38px; text-align:right; margin-right:8px; }
+.pl-head .dpos { width:44px; text-align:right; margin-right:6px; }
+.pl-head .prank { width:36px; text-align:right; margin-left:6px; }
 .pl-head .used { width:44px; text-align:center; margin-right:8px; }
 .pl-head .player-pts { min-width:36px; text-align:right; }
 .wk-legend { font-size:8px; color:var(--muted); margin:2px 14px 8px; }
 .wk-legend i { display:inline-block; width:10px; border-top:1px dashed var(--gold); vertical-align:middle; margin-right:4px; }
-.roster-row .pick { font-size:10px; color:var(--muted); width:38px; text-align:right; margin-right:14px; }
+.roster-row .pick { font-size:10px; color:var(--muted); width:38px; text-align:right; margin-right:8px; }
+.roster-row .dpos { font-size:10px; color:var(--muted); width:44px; text-align:right; margin-right:6px; flex-shrink:0; }
+.roster-row .prank { font-size:10px; color:var(--concrete); width:36px; text-align:right; margin-left:6px; flex-shrink:0; }
+.pl-head.tp .sm { display:none; }
+/* team page table: on narrow phones the NFL team shrinks first, then the name gets an ellipsis */
+.roster-row.tp .player-info { overflow:hidden; }
+.roster-row.tp .player-name { overflow:hidden; text-overflow:ellipsis; min-width:0; flex-shrink:1; }
+.roster-row.tp .player-meta { overflow:hidden; text-overflow:clip; min-width:0; flex-shrink:100; }
+@media (max-width: 480px) {
+  .pl-head.tp, .roster-row.tp { padding-left:10px; padding-right:10px; }
+  .pl-head.tp { letter-spacing:.06em; }
+  .pl-head.tp .lg { display:none; }
+  .pl-head.tp .sm { display:inline; }
+  .pl-head.tp .pos-tag, .roster-row.tp .pos-tag { width:22px; }
+  .pl-head.tp .pick, .roster-row.tp .pick { width:30px; margin-right:4px; }
+  .pl-head.tp .dpos, .roster-row.tp .dpos { width:32px; margin-right:6px; }
+  .pl-head.tp .used, .roster-row.tp .used { width:40px; margin-right:2px; }
+  .pl-head.tp .prank, .roster-row.tp .prank { width:32px; margin-left:4px; }
+}
 .roster-row .used { font-size:10px; color:var(--concrete); width:44px; text-align:center; margin-right:8px; }
 .roster-row.zero { opacity:.4; }
 .roster-section-label {
@@ -1524,7 +1544,6 @@ function openTeam(leagueId, rosterId) {
 
   // draft info
   const dr = d.drafts && d.drafts[leagueId];
-  const picks = (dr && dr.picks && dr.picks[rosterId]) || {};
   const nTeams = (dr && dr.teams) || lg.length;
   let drafted = '';
   if (dr && dr.date) {
@@ -1582,16 +1601,18 @@ function openTeam(leagueId, rosterId) {
   html += `<div class="st"><b>${odds}</b><span>ADVANCE ODDS</span></div></div>`;
   html += `<div class="roster-section-label starters" style="padding-top:2px">WEEKLY SCORES · TAP A WEEK<span class="med-key"><b class="k-w"></b>W <b class="k-l"></b>L <i></i>MEDIAN</span></div>`;
   html += `<div class="wk-chart">${bars}${meds}</div><div class="wk-nums">${nums}</div>`;
-  html += `<div class="pl-head"><div class="pos-tag"></div><div class="player-info">PLAYER</div><div class="pick">PICK</div><div class="used">COUNTED</div><div class="player-pts">PTS</div></div>`;
+  html += `<div class="pl-head tp"><div class="pos-tag"></div><div class="player-info">PLAYER</div><div class="pick">PICK</div><div class="dpos"><span class="lg">DRAFTED</span><span class="sm">DRAFT</span></div><div class="used">COUNTED</div><div class="player-pts">PTS</div><div class="prank">RANK</div></div>`;
+  const ranks = bdiRanks(d);
 
   [['QB','QB'],['RB','RB'],['WR','WR'],['TE','TE']].forEach(([pos, label]) => {
     const list = Object.values(tot).filter(x => x.p === pos).sort((a, b) => b.pts - a.pts);
     if (!list.length) return;
     list.forEach(pl => {
-      html += `<div class="roster-row ${pl.pts <= 0 ? 'zero' : ''}"><div class="pos-tag pos-${pos.toLowerCase()}">${pos}</div>`;
+      html += `<div class="roster-row tp ${pl.pts <= 0 ? 'zero' : ''}"><div class="pos-tag pos-${pos.toLowerCase()}">${pos}</div>`;
       html += `<div class="player-info"><span class="player-name pl-link" data-k="${escA(plKey(pl))}" onclick="const k=this.dataset.k;_nav(()=>openPlayer(k))">${pl.n}</span><span class="player-meta">${pl.t || ''}</span></div>`;
-      html += `<div class="pick">${pickLabel(picks[pl.n])}</div><div class="used">${pl.used}</div>`;
-      html += `<div class="player-pts">${pl.pts.toFixed(1)}</div></div>`;
+      const rk = ranks[plKey(pl)];
+      html += `<div class="pick">${pickLabel(draftPick(d, leagueId, rosterId, pl))}</div><div class="dpos">${draftPosRank(d, leagueId, rosterId, pl)}</div><div class="used">${pl.used}</div>`;
+      html += `<div class="player-pts">${pl.pts.toFixed(1)}</div><div class="prank">${rk ? pos + rk.pos : ''}</div></div>`;
     });
   });
 
@@ -1623,6 +1644,55 @@ function dismissWhatsNew() { markWhatsNewSeen(); closeRoster(true); }
 
 /* ---- player popup ---- */
 const plKey = p => p.i ? 'i' + p.i : p.n + '|' + p.p;
+
+// Draft pick for a player on a roster: [pick_no, round]. By player id when the data has it
+// (two players can share a short name on one roster), by name otherwise.
+function draftPick(d, leagueId, rosterId, pl) {
+  const dr = d.drafts && d.drafts[leagueId];
+  if (!dr || !pl) return null;
+  return (pl.i && dr.byId && dr.byId[rosterId] && dr.byId[rosterId][pl.i])
+    || (dr.picks && dr.picks[rosterId] && dr.picks[rosterId][pl.n]) || null;
+}
+// Where he went at his position in that league's draft: "RB13" = 13th RB taken
+function draftPosRank(d, leagueId, rosterId, pl) {
+  const dr = d.drafts && d.drafts[leagueId];
+  const pk = draftPick(d, leagueId, rosterId, pl);
+  if (!dr || !pk) return '';
+  const lt = d.teams.filter(x => x.leagueId === leagueId);
+  let before = 0;
+  if (dr.byId) {
+    const posOf = {};   // playerId -> position
+    lt.forEach(x => (x.rosters || []).forEach(r => (r || []).forEach(q => { if (q.i && !posOf[q.i]) posOf[q.i] = q.p; })));
+    Object.values(dr.byId).forEach(m => Object.entries(m).forEach(([pid, v]) => { if (posOf[pid] === pl.p && v[0] < pk[0]) before++; }));
+  } else {
+    const posOf = {};   // rosterId -> { name: position }
+    lt.forEach(x => { const m = posOf[x.rosterId] = {}; (x.rosters || []).forEach(r => (r || []).forEach(q => { if (!m[q.n]) m[q.n] = q.p; })); });
+    Object.entries(dr.picks || {}).forEach(([rid, byName]) => Object.entries(byName).forEach(([nm, v]) => {
+      if ((posOf[rid] || {})[nm] === pl.p && v[0] < pk[0]) before++;
+    }));
+  }
+  return pl.p + (before + 1);
+}
+// BDI rank by points among every drafted player, by position and overall: { plKey: { pos, ovr } }.
+// Counts final weeks, plus the live week once that player's game is over.
+let _rankCache = null;
+function bdiRanks(d) {
+  if (_rankCache && _rankCache.d === d) return _rankCache.map;
+  const curHas = d.teams.some(t => (t.scores[d.currentWeek - 1] || 0) > 0);
+  const final = (curHas && d.weekConcluded) ? d.currentWeek : d.currentWeek - 1;
+  const cur = d.currentWeek - 1;
+  const counts = (w, p) => w < final || (w === cur && !!p && !!p.g && !!p.g.k && isGameClosed(p.g));
+  const seen = {};
+  d.teams.forEach(t => (t.rosters[t.rosters.length - 1] || []).forEach(p => { const k = plKey(p); if (!seen[k]) seen[k] = { t, p: p.p }; }));
+  const all = Object.entries(seen).map(([k, o]) => {
+    let s = 0; for (let w = 0; w < d.currentWeek; w++) { const q = (o.t.rosters[w] || []).find(p => plKey(p) === k); if (q && counts(w, q)) s += q.pts; }
+    return { k, pos: o.p, s };
+  });
+  const map = {}, n = {};
+  all.sort((a, b) => b.s - a.s).forEach((x, i) => { n[x.pos] = (n[x.pos] || 0) + 1; map[x.k] = { pos: n[x.pos], ovr: i + 1 }; });
+  _rankCache = { d, map };
+  return map;
+}
 const escA = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 let _schedule = null;   // data/schedule.json, loaded the first time a player is opened
 
@@ -1652,14 +1722,8 @@ async function openPlayer(key) {
   const scoring = done.filter(v => v > 0).length;
 
   // rank by points among every BDI-drafted player (by position and overall)
-  const seen = {};
-  d.teams.forEach(t => (t.rosters[t.rosters.length - 1] || []).forEach(p => { const k = plKey(p); if (!seen[k]) seen[k] = { t, p: p.p }; }));
-  const all = Object.entries(seen).map(([k, o]) => {
-    let s = 0; for (let w = 0; w < d.currentWeek; w++) { const q = (o.t.rosters[w] || []).find(p => plKey(p) === k); if (q && counts(w, q)) s += q.pts; }
-    return { k, pos: o.p, s };
-  });
-  const rankIn = list => [...list].sort((a, b) => b.s - a.s).findIndex(x => x.k === key) + 1;
-  const posRank = rankIn(all.filter(x => x.pos === me.p)), ovrRank = rankIn(all);
+  const rk = bdiRanks(d)[key] || {};
+  const posRank = rk.pos || '—', ovrRank = rk.ovr || '—';
 
   let html = `<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;min-width:0">`;
   html += `<span class="pos-tag pos-${(me.p || '').toLowerCase()}">${me.p}</span><span class="label" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--concrete)">${me.n}</span><span style="font-size:11px;color:var(--muted)">${me.t || ''}</span></div>`;
@@ -1685,23 +1749,10 @@ async function openPlayer(key) {
   html += `<div class="pl-own"><div class="hd"><span>TEAMS</span><span class="c-rec">REC</span><span class="c-st">${stHead}</span><span>PICK</span><span class="c-dp">DRAFTED</span><span>COUNTED</span></div>`;
   owners.forEach(t => {
     const dr = d.drafts && d.drafts[t.leagueId];
-    const pk = dr && dr.picks && dr.picks[t.rosterId] && dr.picks[t.rosterId][me.n];
+    const pk = draftPick(d, t.leagueId, t.rosterId, me);
     const nT = (dr && dr.teams) || 12;
     const lab = pk ? pk[1] + '.' + String(pk[0] - (pk[1] - 1) * nT).padStart(2, '0') : '';
-    // positional draft rank in that league's draft: "RB13" = 13th RB taken
-    let dpos = '';
-    if (pk && dr && dr.picks) {
-      const posOf = {};   // rosterId -> { name: position } from the rosters
-      d.teams.filter(x => x.leagueId === t.leagueId).forEach(x => {
-        const m = posOf[x.rosterId] = {};
-        (x.rosters || []).forEach(r => (r || []).forEach(q => { if (!m[q.n]) m[q.n] = q.p; }));
-      });
-      let before = 0;
-      Object.entries(dr.picks).forEach(([rid, byName]) => Object.entries(byName).forEach(([nm, v]) => {
-        if ((posOf[rid] || {})[nm] === me.p && v[0] < pk[0]) before++;
-      }));
-      dpos = me.p + (before + 1);
-    }
+    const dpos = draftPosRank(d, t.leagueId, t.rosterId, me);   // "RB13" = 13th RB taken in that league
     let used = 0; for (let w = 0; w < final; w++) { const q = find(t.rosters[w]); if (q && q.s) used++; }
     html += `<div class="row"><span class="nm"><span class="tn pl-link" onclick="_nav(()=>openTeam('${t.leagueId}',${t.rosterId}))">${t.name}</span><span class="league-badge ${CONFIG.leagueColors[t.leagueIdx] || 'league-0'}">L${t.leagueIdx + 1}</span></span>`;
     const so = status(t);
