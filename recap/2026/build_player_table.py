@@ -9,6 +9,9 @@ import json, collections
 d = json.load(open('data/scores.json'))
 sched = json.load(open('data/schedule.json'))
 FINAL = d['race']['finalWeeks'] if d['weekConcluded'] is False else d['currentWeek']
+# BDI_FINAL_WEEK=14 treats a week as final before the site does (it waits 5h after the last kickoff)
+import os
+FINAL = int(os.environ.get('BDI_FINAL_WEEK') or FINAL)
 rows = []
 for lg in d['leagues']:
     dr = d['drafts'][lg['id']]

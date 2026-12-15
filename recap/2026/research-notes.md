@@ -318,3 +318,17 @@ New findings that matter for the BDI playoffs:
   calebterry falls out of the top two in points and jsjoslin18 wins and outscores WPlummer by about 43.
 - Correction: v2 called danodell alive. Site odds after Week 13 are 0 (it would need about 200 points on the FJJ/ptomp winner).
 - Playoff status now comes from data (race odds before Week 14, the site's rule after). Bubble teams carry IN and OUT endings.
+
+## Final refresh after Week 14 (Dec 14, night)
+Week 14 scores stopped changing by 04:11 UTC Dec 15; built with BDI_FINAL_WEEK=14 before the site's 5-hour cutoff.
+Field: L1 tonymonster, Dilliams44 (points), calebjbauer, Free Josh Jacobs (record). L2 calebterry, BowB4MePeasant777 (points), WPlummer, jsjoslin18 (record).
+- Jahmyr Gibbs: inactive Week 14 (low ankle sprain from the Week 13 Atlanta game). Lions optimistic he plays Week 15 at MIN (SNF). [Yahoo, NFL.com, Athlon, The Big Lead]
+- DeVonta Smith: not hurt. Off the injury report, 0 catches on 4 targets in a 27-0 loss to the Colts. [Eagles.com recap, Inquirer]
+- Joe Burrow: ankle since Week 12, played Week 14 in a win over KC. Tee Higgins returned Week 14. [Cincy Jungle, Heavy]
+- Tyler Shough: did not play Week 14; Kellen Moore says he won't play Week 15 either. Hasn't practiced since Week 12. [NBC Sports]
+- Malik Willis: practice window opened Dec 9, not activated for Week 14; Kyle McCord started. [RotoWire, PFR]
+- Lamar Jackson: still on IR (thumb surgery); Brissett 303 yds, 3 TD in Week 14. Return not ruled out, only if BAL is alive. [NBC Sports, RotoBaller]
+- Tucker Kraft (Bow): carted off Week 14 SNF with a knee injury; LaFleur says not the ACL, may miss the rest of the season. [NBC Sports/PFT, FantasyPros]
+  Trap: several results are his 2025 torn ACL (Week 9 vs Carolina). Sources disagree on which knee; left out.
+- Mike Evans (jsjoslin18): playing through Achilles tendinitis, 1-18 in Week 14, DNP Monday. [NBC Sports]
+- Search trap: "Steelers Jaguars MNF" returned old box scores; confirmed the game was over from the score feed instead.
