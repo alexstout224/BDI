@@ -1,0 +1,154 @@
+{
+ "n_sims": 40000,
+ "seed": 20261214,
+ "news_as_of": "Dec 14",
+ "teams": {
+  "Dilliams44": {
+   "title": 0.1831,
+   "top3": 0.4784,
+   "adv15": 0.69915,
+   "proj": 127.34648319597513,
+   "p10": 97.13289980786837,
+   "p90": 158.71795469801935,
+   "title_odds": "+350",
+   "top3_odds": "EVEN",
+   "adv15_odds": "\u2212275",
+   "availability_notes": [
+    "J. Gibbs: low ankle sprain, missed Week 14, Lions optimistic for Week 15 (75%, 90%, 90%)",
+    "D. Montgomery: zero in Week 14 (70%, 80%, 85%)",
+    "D. Wicks: zero in each of the last 7 weeks his team played (3%, 3%, 3%)",
+    "C. Godwin Jr.: zero in Week 14 (70%, 80%, 85%)",
+    "J. Love: zero in each of the last 5 weeks his team played (3%, 3%, 3%)",
+    "D. Waller: zero in Week 14 (70%, 80%, 85%)"
+   ]
+  },
+  "Free Josh Jacobs": {
+   "title": 0.06465,
+   "top3": 0.281325,
+   "adv15": 0.559775,
+   "proj": 119.50131203399049,
+   "p10": 92.97003717005984,
+   "p90": 147.10077971245622,
+   "title_odds": "+1200",
+   "top3_odds": "+240",
+   "adv15_odds": "\u2212145",
+   "availability_notes": [
+    "D. Adams: hamstring, has not played since Week 6 (5%, 10%, 15%)",
+    "B. Robinson Jr.: zero in each of the last 7 weeks his team played (3%, 3%, 3%)",
+    "J. Reed: zero in each of the last 11 weeks his team played (3%, 3%, 3%)",
+    "M. Fields: zero in Week 14 (70%, 80%, 85%)",
+    "T. McLaurin: zero in each of the last 7 weeks his team played (3%, 3%, 3%)"
+   ]
+  },
+  "calebjbauer": {
+   "title": 0.11475,
+   "top3": 0.36845,
+   "adv15": 0.6278,
+   "proj": 124.37216535352441,
+   "p10": 94.2752997780695,
+   "p90": 156.7634468586078,
+   "title_odds": "+650",
+   "top3_odds": "+160",
+   "adv15_odds": "\u2212190",
+   "availability_notes": [
+    "T. Shough: AC joint, ruled out for Week 15, has not practiced (0%, 15%, 30%)",
+    "M. Willis: core, on IR with practice window open (40%, 60%, 70%)",
+    "K. Murray: healthy scratch / backup since Cousins took over (3%, 3%, 3%)",
+    "M. Lloyd: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "C. Rodriguez Jr.: zero in Week 14 (70%, 80%, 85%)",
+    "D. Smith: healthy: 0 catches on 4 targets in Week 14, not an injury (94%, 94%, 94%)",
+    "J. Noel: zero in each of the last 6 weeks his team played (3%, 3%, 3%)",
+    "T. Ferguson: zero in each of the last 10 weeks his team played (3%, 3%, 3%)"
+   ]
+  },
+  "tonymonster": {
+   "title": 0.1207,
+   "top3": 0.37655,
+   "adv15": 0.64625,
+   "proj": 125.81586368152499,
+   "p10": 93.69869141373704,
+   "p90": 159.83248708007008,
+   "title_odds": "+600",
+   "top3_odds": "+150",
+   "adv15_odds": "\u2212220",
+   "availability_notes": [
+    "K. Mitchell: zero in Week 14 (70%, 80%, 85%)",
+    "S. McGowan: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "K. Williams: zero in each of the last 5 weeks his team played (3%, 3%, 3%)"
+   ]
+  },
+  "jsjoslin18": {
+   "title": 0.026575,
+   "top3": 0.163075,
+   "adv15": 0.41505,
+   "proj": 112.04084331197106,
+   "p10": 86.47252672090515,
+   "p90": 138.07274164174734,
+   "title_odds": "+3000",
+   "top3_odds": "+500",
+   "adv15_odds": "+130",
+   "availability_notes": [
+    "T. Shough: AC joint, ruled out for Week 15, has not practiced (0%, 15%, 30%)",
+    "M. Willis: core, on IR with practice window open (40%, 60%, 70%)",
+    "J. Brissett: starter while Lamar is on IR (95%, 90%, 85%)",
+    "M. Lloyd: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "D. Adams: hamstring, has not played since Week 6 (5%, 10%, 15%)",
+    "M. Fields: zero in Week 14 (70%, 80%, 85%)",
+    "K. Williams: zero in each of the last 5 weeks his team played (3%, 3%, 3%)",
+    "Z. Thomas: zero in Week 14 (70%, 80%, 85%)"
+   ]
+  },
+  "BowB4MePeasant777": {
+   "title": 0.247,
+   "top3": 0.5634,
+   "adv15": 0.785625,
+   "proj": 134.3416368885,
+   "p10": 103.84227341467431,
+   "p90": 166.10162090152832,
+   "title_odds": "+240",
+   "top3_odds": "\u2212145",
+   "adv15_odds": "\u2212450",
+   "availability_notes": [
+    "J. Dart: zero in each of the last 11 weeks his team played (3%, 3%, 3%)",
+    "A. Williams: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "T. Kraft: knee, carted off Week 14, may miss rest of season (3%, 5%, 8%)",
+    "D. Smith: healthy: 0 catches on 4 targets in Week 14, not an injury (94%, 94%, 94%)",
+    "J. Reed: zero in each of the last 11 weeks his team played (3%, 3%, 3%)"
+   ]
+  },
+  "WPlummer": {
+   "title": 0.048775,
+   "top3": 0.239425,
+   "adv15": 0.501075,
+   "proj": 116.81313913350091,
+   "p10": 87.30893797268703,
+   "p90": 147.61812208790644,
+   "title_odds": "+1600",
+   "top3_odds": "+300",
+   "adv15_odds": "\u2212110",
+   "availability_notes": [
+    "J. Gibbs: low ankle sprain, missed Week 14, Lions optimistic for Week 15 (75%, 90%, 90%)",
+    "D. Wicks: zero in each of the last 7 weeks his team played (3%, 3%, 3%)",
+    "M. Wilson: zero in each of the last 4 weeks his team played (3%, 3%, 3%)",
+    "K. Gainwell: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "J. James: zero the last 3 weeks his team played (15%, 20%, 25%)",
+    "T. Hunter: zero the last 2 weeks his team played (15%, 20%, 25%)",
+    "J. Ferguson: zero in each of the last 4 weeks his team played (3%, 3%, 3%)"
+   ]
+  },
+  "calebterry": {
+   "title": 0.19445,
+   "top3": 0.529375,
+   "adv15": 0.765275,
+   "proj": 130.93448124696272,
+   "p10": 103.54010625599459,
+   "p90": 159.62724426223664,
+   "title_odds": "+325",
+   "top3_odds": "\u2212125",
+   "adv15_odds": "\u2212400",
+   "availability_notes": [
+    "E. Sarratt: zero in each of the last 9 weeks his team played (3%, 3%, 3%)"
+   ]
+  }
+ }
+}

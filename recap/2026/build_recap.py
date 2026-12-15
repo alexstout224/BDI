@@ -4,6 +4,8 @@ Run from the repo root, after the Week 14 Monday game is final and fetch-scores 
     python3 recap/2026/build_player_table.py   # player-table.json, same weeks as scores.json
     python3 recap/2026/build_recap.py          # recap.html + recap-numbers.json, prints REFRESH CHECKS
     NODE_PATH=$(npm root -g) node recap/2026/render.js <outdir>
+Before the site marks the last week final (5 hours after the last kickoff), prefix both python
+commands with BDI_FINAL_WEEK=14 once the Monday game is over.
 
 What updates by itself
   * The week (race.finalWeeks), every record, points figure, rank tag and award winner.
@@ -14,8 +16,12 @@ What updates by itself
   * Superlatives ("most in the tournament", "steadiest team") are checked against the data.
     A claim that stopped being true is dropped or swapped, and listed under REFRESH CHECKS.
 
+  * Playoff odds (THE ODDS on the preview page): playoff_odds.py runs once the field is final.
+    Method and backtest: odds-methodology.md.
+
 What still needs a person after Week 14
   * WATCH (injury notes on the preview page) and NEWS lines: news, dated NEWS_AS_OF.
+  * The injury table (AVAIL) in playoff_odds.py, before each playoff week.
   * Anything printed under REFRESH CHECKS.
 """
 import json, html, statistics as st, os, re
@@ -134,6 +140,12 @@ else:
         r['via'] = None
         r['odds_in'] = o
 STATUS = {n: r['status'] for n, r in teams.items()}
+ODDS = None
+if FINAL:
+    import sys
+    sys.path.insert(0, HERE)
+    from playoff_odds import run as run_odds
+    ODDS = run_odds([n for n, s_ in STATUS.items() if s_ == 'IN'], quiet=True)
 
 
 def wk_game(name, wk):
@@ -145,7 +157,7 @@ def wk_game(name, wk):
 
 def wk14(name):
     a, opp, b = wk_game(name, REG)
-    verb = 'Beat' if a > b else 'Lost to' if a < b else 'Tied'
+    verb = 'You beat' if a > b else 'You lost to' if a < b else 'You tied'
     return f'{verb} {opp} {a:.2f} to {b:.2f} in Week {REG}'
 
 
@@ -372,7 +384,7 @@ TRENDS = [
      f"{nw(len(qb_r24_teams)).capitalize()} teams used a round 2 to 4 pick on a QB, {qb_line}. "
      + claim(top3_waited, "The top three scorers in each league all waited until round 6 or later. ")
      + "Consider this the annual reminder that QB is the deepest position in best ball. Everyone will ignore it again next August."),
-    ("The QBs that won came late",
+    ("The QBs that won weren't the first ones taken",
      f"[[Joe Burrow]] went as the {dr('Dilliams44', 'J. Burrow')} and {dr('WPlummer', 'J. Burrow')} and finished as the {nr('WPlummer', 'J. Burrow')}. "
      f"[[Dak Prescott]] (drafted {dr('tonymonster', 'D. Prescott')} and {dr('BowB4MePeasant777', 'D. Prescott')}) finished as the {nr('tonymonster', 'D. Prescott')}, "
      f"[[Brock Purdy]] ({dr('troytan', 'B. Purdy')}, {dr('Jumb0Sm00th', 'B. Purdy')}) the {nr('troytan', 'B. Purdy')} and "
@@ -380,10 +392,11 @@ TRENDS = [
      f"[[!Lamar Jackson]] went as the {dr('Jumb0Sm00th', 'L. Jackson')} in both leagues and finished as the {nr('Jumb0Sm00th', 'L. Jackson')}."),
     ("The steals were in the back half",
      f"[[Chuba Hubbard]] went as the {dr('prettyboypierce870', 'C. Hubbard')} and {dr('caleb028', 'C. Hubbard')} and finished as the {nr('caleb028', 'C. Hubbard')}. "
-     f"[[Matthew Golden]]: {dr('Dilliams44', 'M. Golden')} and {dr('jsjoslin18', 'M. Golden')}, finished {nr('jsjoslin18', 'M. Golden')}. "
-     f"[[Isaiah Likely]]: {dr('calebjbauer', 'I. Likely')} and {dr('My Njigba Allen', 'I. Likely')}, finished {nr('calebjbauer', 'I. Likely')}. "
+     f"[[Matthew Golden]] went as the {dr('Dilliams44', 'M. Golden')} and {dr('jsjoslin18', 'M. Golden')} and finished as the {nr('jsjoslin18', 'M. Golden')}. "
+     f"[[Isaiah Likely]] went as the {dr('calebjbauer', 'I. Likely')} and {dr('My Njigba Allen', 'I. Likely')} and finished as the {nr('calebjbauer', 'I. Likely')}. "
      f"Rookie [[Emmett Johnson]] went as the {dr('tonymonster', 'E. Johnson')} and {dr('calebterry', 'E. Johnson')} to tonymonster and calebterry"
-     + claim(set(top2_pts) == {'tonymonster', 'calebterry'}, ", who finished first and second in points", '') + "."),
+     + claim(set(top2_pts) == {'tonymonster', 'calebterry'}, ", the top two scorers in the tournament,", '')
+     + f" and finished as the {nr('calebterry', 'E. Johnson')}."),
     ("Two leagues, one board",
      f"{len(r1['League 1'] & r1['League 2'])} of the 12 first-round picks were the same players in both leagues, and the top 36 "
      f"picks landed {st.mean(abs(v['League 1'] - v['League 2']) for v in both36):.1f} spots apart on average. So the same disasters "
@@ -396,73 +409,76 @@ TRENDS = [
 ]
 
 # Blurbs: a string, or a dict with 'body' plus 'IN' and 'OUT' endings for teams the last week decides.
-# %END% marks where the ending goes (default: the end). %WK14% becomes the Week 14 result,
-# %VIA% "on points"/"on record", %GAP% the margin around the second points spot.
+# Written to the team, in the second person, in full sentences.
+# %END% marks where the ending goes (default: the end). %WK14% becomes "You beat/lost to X a to b in Week 14",
+# %SCORE% "a to b", %VIA% "on points"/"on record", %GAP% the margin around the second points spot.
 # Players: [[Name]] gets a tag (positional ranks), [[+Name]] adds the pick, [[!Name]] is blue.
 tm, cb, dw = teams['tonymonster'], teams['calebterry'], teams['danodell']
 ar, jt, s265 = teams['Aray'], teams['Justintime85'], teams['Stout265']
+fj = teams['Free Josh Jacobs']
 BLURB = {
     # League 1
     'tonymonster':
         f"The preseason board had you {ordinal(tm['pre_rank'])} of 24 at {tm['pre_title']}. The board would like to apologize. "
         "[[Bucky Irving]], [[Trey McBride]], [[Dak Prescott]] and [[Jordan Love]] all beat their draft slots, and rookie "
         "[[+Emmett Johnson]] put up 72 points in Weeks 10 to 12 while Kenneth Walker was out. [[!De'Zhaun Stribling]] "
-        + claim(pl('tonymonster', 'D. Stribling')['pts'] == 0, "finished with zero points. It didn't matter.",
-                f"finished with {pts('tonymonster', 'D. Stribling')} points. It didn't matter."),
+        + claim(pl('tonymonster', 'D. Stribling')['pts'] == 0, "finished with zero points, and it didn't matter.",
+                f"finished with {pts('tonymonster', 'D. Stribling')} points, and it didn't matter."),
     'calebjbauer':
-        "The preseason No. 1, and it held up. [[CeeDee Lamb]] delivered, and [[+Rhamondre Stevenson]] and [[+Isaiah Likely]] were "
-        "late bargains. Then there's the QB room. You drafted four, which looked like overkill in August and not nearly enough by "
-        "December: [[!Kyler Murray]] got hurt and lost his job to Kirk Cousins, [[!Tyler Shough]] separated his throwing shoulder in "
-        "Week 12, and [[!Malik Willis]] has been on IR with a core injury since early November. [[+Geno Smith]], the floor is yours.",
+        "You were the preseason No. 1, and it held up. [[CeeDee Lamb]] delivered, and [[+Rhamondre Stevenson]] and [[+Isaiah Likely]] "
+        "were late bargains. The QB room is another story. You drafted four QBs, which looked like overkill in August and not nearly "
+        "enough by December: [[!Kyler Murray]] got hurt and lost his job to Kirk Cousins, [[!Tyler Shough]] separated his throwing "
+        "shoulder in Week 12, and [[!Malik Willis]] has been on IR with a core injury since early November. [[+Geno Smith]], the floor is yours.",
     'Dilliams44':
         f"[[Jahmyr Gibbs]] did what a 1.01 is supposed to do, which almost never happens: {pts('Dilliams44', 'J. Gibbs')} points"
-        + claim(gibbs_top, ", the most in the tournament") + ". [[Joe Burrow]] and [[Matthew Golden]] were the steals. "
-        f"[[!+Jeremiyah Love]] and [[!+David Montgomery]] combined for {pts('Dilliams44', 'J. Love', 'D. Montgomery')} points.",
+        + claim(gibbs_top, ", the most in the tournament") + ". [[Joe Burrow]] and [[Matthew Golden]] were your steals. "
+        f"On the other side, [[!+Jeremiyah Love]] and [[!+David Montgomery]] combined for {pts('Dilliams44', 'J. Love', 'D. Montgomery')} points.",
     'Free Josh Jacobs': {
-        'body': "Formerly Tractorcito. Renaming your team after your seventh-round running back is a bold move: [[!Josh Jacobs]] "
-                "missed six games on the exempt list, played three, broke a finger, and didn't return until Week 13. "
+        'body': "Your team was Tractorcito on the preseason board. Renaming your team after your seventh-round running back was a bold move: "
+                "[[!Josh Jacobs]] missed six games on the exempt list, played three, broke a finger, and didn't return until Week 13. "
                 "[[!Terry McLaurin]] (patellar tendon), [[!Davante Adams]] (hamstring) and [[!Jayden Reed]] (neck) all went down too. "
-                f"Put up {claim(season_hi[2] == 'Free Josh Jacobs', 'the season high', 'a')} {teams['Free Josh Jacobs']['best']:.1f} "
-                f"in Week {teams['Free Josh Jacobs']['best_wk']}, then averaged "
-                f"{st.mean(teams['Free Josh Jacobs']['scores'][2:9]):.1f} through Week 9 and "
-                f"{st.mean(teams['Free Josh Jacobs']['scores'][9:W]):.1f} after.",
+                f"Your Week {fj['best_wk']} score of {fj['best']:.1f} "
+                + claim(season_hi[2] == 'Free Josh Jacobs', 'was the season high', 'was your best') +
+                f", but you averaged {st.mean(fj['scores'][fj['best_wk']:9]):.1f} from Weeks {fj['best_wk'] + 1} to 9 and "
+                f"{st.mean(fj['scores'][9:W]):.1f} from Week 10 on.",
         'IN': "%WK14% to take the last League 1 spot.",
-        'OUT': "%WK14%, with the last League 1 spot on the line."},
+        'OUT': "%WK14% with the last League 1 spot on the line."},
     'ptomp': {
-        'body': "15th on the preseason board. [[Javonte Williams]] was one of the best picks in League 1, and [[George Kittle]] "
-                "was great. [[!Drake Maye]] was the QB4 through Week 9, then broke his fibula in Munich, and it was Bo Nix from there.",
+        'body': "The preseason board had you 15th. [[Javonte Williams]] was one of the best picks in League 1, and [[George Kittle]] "
+                "was great. [[!Drake Maye]] was the QB4 through Week 9 before he broke his fibula in Munich, and it was Bo Nix from there.",
         'IN': "%WK14% to take the last League 1 spot.",
-        'OUT': "%WK14%, with the last League 1 spot on the line."},
+        'OUT': "%WK14% with the last League 1 spot on the line."},
     'BW(B)BS':
-        f"Had [[Jaxon Smith-Njigba]] and [[Josh Allen]] and still went {teams['BW(B)BS']['rec']}. [[!TreVeyon Henderson]] gave you "
+        f"You had [[Jaxon Smith-Njigba]] and [[Josh Allen]] and still went {teams['BW(B)BS']['rec']}. [[!TreVeyon Henderson]] gave you "
         f"{pts('BW(B)BS', 'T. Henderson')} points all season, and [[!Courtland Sutton]] wasn't much better. "
         + claim(abs(teams['BW(B)BS']['exp_w'] - teams['BW(B)BS']['w']) < 1,
-                f"The {apf(teams['BW(B)BS']['ap'])} all-play says you got exactly what you deserved, which is somehow worse than bad luck."),
+                f"Your {apf(teams['BW(B)BS']['ap'])} all-play says you got exactly what you deserved, which is somehow worse than bad luck."),
     'prettyboypierce870':
-        "Two of the best backs in the tournament on one roster: [[Christian McCaffrey]] and [[+Chuba Hubbard]]. "
+        "You had two of the best backs in the tournament: [[Christian McCaffrey]] and [[+Chuba Hubbard]]. "
         f"[[!+A.J. Brown]], [[!Lamar Jackson]] and [[!Michael Pittman Jr.]] combined for "
         f"{pts('prettyboypierce870', 'A. Brown', 'L. Jackson', 'M. Pittman Jr.')} points.",
     'troytan': {
-        'body': "Drafted three QBs"
+        'body': "You drafted three QBs"
                 + claim(max(rk('troytan', n) for n in ('B. Purdy', 'C. Stroud', 'B. Young')) <= 10, " who all finished in the top 10") +
-                ": [[Brock Purdy]], [[C.J. Stroud]] and [[+Bryce Young]]. Best ball counts one a week. The other two mostly watched. "
-                "[[+Christian Watson]] was a steal. [[!Brock Bowers]] and [[!Jaylen Waddle]] were not what you paid for.",
-        'IN': "Needed a win and about 70 points of help in Week 14, and got both.",
-        'OUT': ""},
+                ": [[Brock Purdy]], [[C.J. Stroud]] and [[+Bryce Young]]. Best ball counts one a week, so the other two mostly watched. "
+                "[[+Christian Watson]] was a steal. "
+                f"[[!+Brock Bowers]] missed {nw(pl('troytan', 'B. Bowers')['zero_wks'])} games, and [[!Jaylen Waddle]] was not what you paid for.",
+        'IN': "You needed a win and about 70 points of help in Week 14, and you got both.",
+        'OUT': "You needed a win and about 70 points of help in Week 14 and lost to %OPP%, %SCORE%."},
     'danodell':
-        "The autodraft. The software took [[Bijan Robinson]] and [[Drake London]], found [[+Blake Corum]] late, and lost "
-        f"[[!Jalen Hurts]] to blood clots in October. A {apf(dw['ap'])} all-play is about {nw(dw['exp_w'])} wins of scoring. "
-        f"The record says {nw(dw['w'])}. More on that on the awards page.",
+        "You let the autodraft pick for you. It took [[Bijan Robinson]] and [[Drake London]], found [[+Blake Corum]] late, and lost "
+        f"[[!Jalen Hurts]] to blood clots in October. A {apf(dw['ap'])} all-play is about {nw(dw['exp_w'])} wins of scoring, "
+        f"and the autodraft won {nw(dw['w'])}. More on that on the awards page.",
     'Gonedge':
-        "Drafted four QBs: [[!Jaxson Dart]] (knee, done after Week 2), [[!Justin Herbert]] (concussion), Marcus Mariota, and "
+        "You drafted four QBs: [[!Jaxson Dart]] (knee, done after Week 2), [[!Justin Herbert]] (concussion), Marcus Mariota, and "
         f"[[!Tua Tagovailoa]], who finished {claim(pl('Gonedge', 'T. Tagovailoa')['pts'] < 0, 'with negative points', 'with ' + pts('Gonedge', 'T. Tagovailoa') + ' points')}. "
         "[[James Cook]], [[Tetairoa McMillan]] and [[Tony Pollard]] all hit. [[!+De'Von Achane]] tore his ACL in Week 3.",
     'tteague':
-        "[[!+Puka Nacua]] missed Weeks 2 and 3, was still the WR4 by Week 9, then hurt his knee on the last play of that game. "
+        "[[!+Puka Nacua]] missed Weeks 2 and 3, was still the WR4 by Week 9, and hurt his knee on the last play of that game. "
         "[[!Colston Loveland]] and [[!Omarion Hampton]] never got going. "
         + (claim(bowl and bowl[1] == 'tteague',
-                 f"The highlight: the Week {bowl[0]} Winless Bowl, 0-{bowl[0] - 1} against 0-{bowl[0] - 1} {bowl[2]}. "
-                 f"tteague won it {bw_a:.2f} to {bw_b:.2f} and went {bw_after} the rest of the way.") if bowl else ''),
+                 f"Your highlight was the Week {bowl[0]} Winless Bowl, 0-{bowl[0] - 1} against 0-{bowl[0] - 1} {bowl[2]}. "
+                 f"You won it {bw_a:.2f} to {bw_b:.2f} and went {bw_after} the rest of the way.") if bowl else ''),
     'Aray':
         f"The board had you {ordinal(ar['pre_rank'])}. We knew it might be rough, but holy shit, you exceeded expectations: "
         + claim(ar['rank'] == 24, 'last in points, ', f"{ordinal(ar['rank'])} in points, ")
@@ -470,23 +486,23 @@ BLURB = {
         + (f" (including a loss in the Winless Bowl)" if bowl and bowl[2] == 'Aray' else '')
         + f", and the lowest score of the week {nw(lows['Aray'])} times. [[!Saquon Barkley]] fought a stinger, a hamstring and his back, "
         f"and [[!Jadarian Price]] and [[!Alec Pierce]] combined for {pts('Aray', 'J. Price', 'A. Pierce')} points. "
-        "[[Harold Fannin Jr.]] was the one pick that went to plan. "
-        + (f"Then won its last two, both against teams playing for a spot: a season-high {wk_game('Aray', 13)[0]:.1f} over ptomp in "
+        "[[Harold Fannin Jr.]], [[Rome Odunze]] and [[+Khalil Shakir]] were the bright spots. "
+        + (f"You did win your last two, both against teams playing for a spot: a season-high {wk_game('Aray', 13)[0]:.1f} over ptomp in "
            f"Week 13 (ptomp missed the playoffs by one win) and {wk_game('Aray', 14)[0]:.1f} over troytan in Week 14."
            if FINAL and wk_game('Aray', 13)[1] == 'ptomp' and wk_game('Aray', 13)[0] > wk_game('Aray', 13)[2]
            and wk_game('Aray', 14)[0] > wk_game('Aray', 14)[2] and ar['best_wk'] == 13 and STATUS['ptomp'] == 'OUT'
            and teams['ptomp']['w'] == teams['Free Josh Jacobs']['w'] - 1
-           else claim(ar['best_wk'] == 13, f"Then put up a season-high {ar['best']:.1f} in Week 13 to beat ptomp in the middle of their playoff push.",
-                      "Then beat ptomp in Week 13 in the middle of their playoff push.")),
+           else claim(ar['best_wk'] == 13, f"You did put up a season-high {ar['best']:.1f} in Week 13 to beat ptomp in the middle of their playoff push.",
+                      "You did beat ptomp in Week 13 in the middle of their playoff push.")),
     # League 2
     'calebterry':
-        "Boring in the best way: "
+        "You were boring in the best way: "
         + claim(steadiest == 'calebterry', 'the steadiest team in the tournament', 'steady all year')
-        + claim(cb['lg_rank'] == 1, ' and the top scorer in League 2') + ". Waited on QB and found [[+Jordan Love]]. "
+        + claim(cb['lg_rank'] == 1, ' and the top scorer in League 2') + ". You waited on QB and found [[+Jordan Love]]. "
         "[[Tony Pollard]], [[Blake Corum]], [[Travis Kelce]] and [[+Emmett Johnson]] all beat their draft slots. "
         "Nothing to roast here. Annoying.",
     'BowB4MePeasant777': {
-        'body': f"Scored like a {nw(teams['BowB4MePeasant777']['exp_w'])}-win team ({apf(teams['BowB4MePeasant777']['ap'])} all-play) "
+        'body': f"You scored like a {nw(teams['BowB4MePeasant777']['exp_w'])}-win team ({apf(teams['BowB4MePeasant777']['ap'])} all-play) "
                 f"and went {teams['BowB4MePeasant777']['rec']}"
                 + claim(unlucky['name'] == 'BowB4MePeasant777', ', the unluckiest record in the tournament') + ". "
                 "[[Bijan Robinson]], [[+Javonte Williams:RB]] and [[Dak Prescott]] counted for "
@@ -495,72 +511,75 @@ BLURB = {
         'IN': "%WK14% and got in %VIA%.",
         'OUT': "%WK14% and missed the second points spot by %GAP%."},
     'Stout870': {
-        'body': claim(first9_top == 'Stout870', 'The best team in the tournament through Week 9', 'Rolling through Week 9')
-                + f" at {teams['Stout870']['first9']:.0f} a week. Then the training room took over: [[!+Puka Nacua]] (missed Weeks 2 and 3, "
+        'body': claim(first9_top == 'Stout870', 'You were the best team in the tournament through Week 9', 'You were rolling through Week 9')
+                + f" at {teams['Stout870']['first9']:.0f} a week. After that, the training room took over: [[!+Puka Nacua]] (missed Weeks 2 and 3, "
                 "done after Week 9), [[!Brock Bowers]] (ankle), and late in the year [[!Tee Higgins]], [[!Bhayshul Tuten]] and "
-                "[[!Parker Washington]]. Also lost a Week 3 game to Justintime85 by 0.36 points. %END% This is fine. Everything is fine.",
+                "[[!Parker Washington]]. You also lost a Week 3 game to Justintime85 by 0.36 points. %END% This is fine. Everything is fine.",
         'IN': "%WK14% and still got in %VIA%.",
-        'OUT': ("Then lost to Justintime85 again in Week 14, %SCORE%, and missed the second points spot by %GAP%."
+        'OUT': ("In Week 14 you lost to Justintime85 again, %SCORE%, and missed the second points spot by %GAP%."
                 if FINAL and wk_game('Stout870', REG)[1] == 'Justintime85' and wk_game('Stout870', REG)[0] < wk_game('Stout870', REG)[2]
                 else "%WK14% and missed the second points spot by %GAP%.")},
     'My Njigba Allen': {
-        'body': f"21st on the preseason board, {ordinal(teams['My Njigba Allen']['lg_rank'])} in League 2 in points. "
+        'body': f"The preseason board had you 21st, and you finished {ordinal(teams['My Njigba Allen']['lg_rank'])} in League 2 in points. "
                 "[[Jaxon Smith-Njigba]] and [[Josh Allen]] did their jobs, and [[+Isaiah Likely]] and [[+C.J. Stroud]] were "
                 "late-round gems. "
                 + (f"WPlummer had about the same all-play ({apf(teams['WPlummer']['ap'])} to your "
                    f"{apf(teams['My Njigba Allen']['ap'])}) and went {teams['WPlummer']['rec']}."
                    if abs(teams['WPlummer']['ap'] - teams['My Njigba Allen']['ap']) < 0.01 else
                    f"Your all-play was better than WPlummer's ({apf(teams['My Njigba Allen']['ap'])} to "
-                   f"{apf(teams['WPlummer']['ap'])}). WPlummer went {teams['WPlummer']['rec']}."
+                   f"{apf(teams['WPlummer']['ap'])}), and WPlummer went {teams['WPlummer']['rec']}."
                    if teams['My Njigba Allen']['ap'] > teams['WPlummer']['ap'] else ''),
         'IN': "%WK14% and snuck in %VIA%.",
         'OUT': ("Your Gold Participation Trophy is on the awards page." if out_best['name'] == 'My Njigba Allen' else
-                "The schedule owes you money. It's on the awards page." if unlucky['name'] == 'My Njigba Allen' else "")},
+                "That earned you The Schedule Owes You Money on the awards page." if unlucky['name'] == 'My Njigba Allen' else "")},
     'WPlummer': {
-        'body': "Took [[Jahmyr Gibbs]] and [[Joe Burrow]] with your first and fifth picks, then let them cook: "
-                f"{cpts('WPlummer', 'J. Gibbs', 'J. Burrow')} counted points between them. The {apf(teams['WPlummer']['ap'])} all-play "
+        'body': "You took [[Jahmyr Gibbs]] and [[Joe Burrow]] with your first and fifth picks and let them cook: "
+                f"{cpts('WPlummer', 'J. Gibbs', 'J. Burrow')} counted points between them. Your {apf(teams['WPlummer']['ap'])} all-play "
                 f"says about {nw(teams['WPlummer']['exp_w'])} wins. The record says {nw(teams['WPlummer']['w'])}.",
         'IN': "",
-        'OUT': "%WK14%, and missed anyway."},
+        'OUT': "%WK14% and missed anyway."},
     'jsjoslin18': {
-        'body': "Opened RB, RB, RB: [[!+Omarion Hampton]], [[Kenneth Walker]] and [[!Travis Etienne Jr.]]. One of three worked, "
-                "and he missed three weeks with a groin. [[Matthew Golden]] bailed you out. At QB, Shough (shoulder) and Willis (core) "
+        'body': "You opened RB, RB, RB: [[!+Omarion Hampton]], [[Kenneth Walker]] and [[!Travis Etienne Jr.]]. One of the three worked, "
+                "and he missed three weeks with a groin injury. [[Matthew Golden]] bailed you out. At QB, Shough (shoulder) and Willis (core) "
                 "are hurt, so it's Jacoby Brissett while Lamar Jackson sits on IR.",
         'IN': "%WK14% and got in %VIA%.",
         'OUT': "%WK14% and missed the playoffs."},
     'Jumb0Sm00th':
-        "[[Christian McCaffrey]], [[+Christian Watson]] and [[Brock Purdy]] were great. Then there's [[!+Lamar Jackson]]. "
-        "The tag says it all.",
+        "[[Christian McCaffrey]], [[+Christian Watson]] and [[Brock Purdy]] were great. [[!+Lamar Jackson]] was not, "
+        "and the tag says it all.",
     'mbrashear': {
         'body': "[[CeeDee Lamb]], [[George Pickens]], [[Harold Fannin Jr.]] and [[Jared Goff]] all hit. [[!+De'Von Achane]] and "
                 f"[[!Colston Loveland]] had {pts('mbrashear', 'D. Achane', 'C. Loveland')} points combined.",
-        'IN': "%WK14% and got the help it needed.",
-        'OUT': ""},
+        'IN': "%WK14% and got the help you needed.",
+        'OUT': "You needed a win and help in Week 14 and lost to %OPP%, %SCORE%."},
     'Stout265':
         f"The preseason board had you dead last at {s265['pre_title']}. We figured it'd be ass. "
-        + ("It was not ass! " if s265['rank'] <= 17 else "It was only a little ass. " if s265['rank'] <= 21 else "It was ass. ")
+        + ("It was not ass! " if s265['rank'] <= 17 else "It was only a little ass: " if s265['rank'] <= 21 else "It was ass: ")
         + f"{ordinal(s265['rank'])} of 24 in points, ahead of {nw(24 - s265['rank'])} teams. "
         + "[[Jonathan Taylor]], [[Trey McBride]] and rookie [[+Jonah Coleman]] held up. [[!+A.J. Brown]] and [[!Terry McLaurin]] "
         f"combined for {pts('Stout265', 'A. Brown', 'T. McLaurin')} points, and [[!Drake Maye]] broke his fibula.",
     'Justintime85':
-        f"{ordinal(jt['pre_rank'])} on the preseason board, {ordinal(jt['rank'])} in points"
-        + claim(fall == 'Justintime85', ': the biggest fall in the tournament') + ". [[James Cook]] and [[Bucky Irving]] were great. Then "
+        f"You were {ordinal(jt['pre_rank'])} on the preseason board and finished {ordinal(jt['rank'])} in points"
+        + claim(fall == 'Justintime85', ', the biggest fall in the tournament') + ". [[James Cook]] and [[Bucky Irving]] were great. "
         + claim(pl('Justintime85', 'J. Hurts')['counted'] == 0, "[[!+Jalen Hurts]] counted for exactly zero weeks before blood clots ended his season",
                 "[[!+Jalen Hurts]] was lost to blood clots")
         + f", [[!Michael Pittman Jr.]] scored {pts('Justintime85', 'M. Pittman Jr.')} points, and [[!Kyler Murray]] got hurt twice. "
-        "[[+Bryce Young]] saved the QB spot, which is a sentence nobody expected to write.",
+        "[[+Bryce Young]] saved the QB spot, which is a sentence nobody expected to write."
+        + (f" You also beat Stout870 twice, once by {closest[4] - closest[2]:.2f} points."
+           if closest[3] == 'Justintime85' and closest[1] == 'Stout870' and wk_game('Justintime85', REG)[1] == 'Stout870'
+           and wk_game('Justintime85', REG)[0] > wk_game('Justintime85', REG)[2] else ''),
     'caleb028':
-        "Landed one of the steals of League 2 with [[+Chuba Hubbard]], then gave it back with [[!Justin Herbert]] and "
-        f"[[!Saquon Barkley]]. [[Matthew Stafford]] counted {nw(pl('caleb028', 'M. Stafford')['counted'])} times.",
+        "You landed one of League 2's steals in [[+Chuba Hubbard]], but [[!Justin Herbert]] and [[!Saquon Barkley]] gave it right back. "
+        f"[[Matthew Stafford]] counted {nw(pl('caleb028', 'M. Stafford')['counted'])} times.",
     'nnjrh':
-        "[[Ja'Marr Chase]], [[Chris Olave]] and [[D'Andre Swift]] showed up. Then came [[!Jeremiyah Love|-]], [[!David Montgomery|-]], "
-        "[[!Alec Pierce|-]], [[!De'Zhaun Stribling|-]] and [[!Jalen McMillan|-]]: five picks in the first 16 rounds, "
+        "[[Ja'Marr Chase]], [[Chris Olave]] and [[D'Andre Swift]] showed up. [[!Jeremiyah Love|-]], [[!David Montgomery|-]], "
+        "[[!Alec Pierce|-]], [[!De'Zhaun Stribling|-]] and [[!Jalen McMillan|-]] did not: five picks in the first 16 rounds, "
         f"{pts('nnjrh', 'J. Love', 'D. Montgomery', 'A. Pierce', 'D. Stribling', 'J. McMillan')} points combined, and "
         f"{nw(sum(pl('nnjrh', n)['pts'] == 0 for n in ('J. Love', 'D. Montgomery', 'A. Pierce', 'D. Stribling', 'J. McMillan')))} "
         "of them scored zero. "
-        + (lambda tie, k: (f"Tied with {' and '.join(tie)} for the " if tie else "The ")
+        + (lambda tie, k: (f"You finished tied with {' and '.join(tie)} for the " if tie else "You finished with the ")
            + {1: 'lowest', 2: 'second-lowest', 3: 'third-lowest'}.get(k, '') + f" all-play in the tournament ({apf(teams['nnjrh']['ap'])})."
-           if k <= 3 else f"A {apf(teams['nnjrh']['ap'])} all-play.")(
+           if k <= 3 else f"Your all-play was {apf(teams['nnjrh']['ap'])}.")(
             [r['name'] for r in order if r['name'] != 'nnjrh' and abs(r['ap'] - teams['nnjrh']['ap']) < 1e-9],
             1 + sum(r['ap'] < teams['nnjrh']['ap'] - 1e-9 for r in order)),
 }
@@ -677,6 +696,14 @@ table.form td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);vert
 table.form .r{text-align:right;white-space:nowrap}
 table.form .tm{font-weight:bold;white-space:nowrap}
 table.form .w{color:var(--muted);font-size:11.2px;line-height:1.4;white-space:normal}
+table.odds{width:100%;border-collapse:collapse;font-size:12px}
+table.odds th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.odds th:first-child,table.odds td:first-child{text-align:left}
+table.odds td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);text-align:right;white-space:nowrap}
+table.odds td.tm{font-weight:bold}
+table.odds td.ti{color:var(--gold);font-weight:bold;font-size:13px}
+table.odds td.pre{color:var(--muted)}
+table.odds tr.fav td{background:rgba(224,168,60,.08)}
 table.form tr.grp td{font-size:9.5px;letter-spacing:.2em;color:var(--gold);font-weight:bold;padding-top:10px;border-bottom:none}
 .tg{font-size:10.5px;color:var(--muted);white-space:nowrap;letter-spacing:.02em;font-weight:normal}
 .aw{background:var(--up);border-radius:6px;padding:11px 13px;border-top:3px solid var(--gold)}
@@ -705,8 +732,8 @@ def fill(s, name):
     if FINAL:
         s = s.replace('%WK14%', wk14(name)).replace('%VIA%', f"on {r['via'] or 'record'}")
         s = s.replace('%GAP%', f'{abs(pts_spot_gap(name)):.2f}')
-        a, _, b = wk_game(name, REG)
-        s = s.replace('%SCORE%', f'{a:.2f} to {b:.2f}')
+        a, _, b = wk_game(name, REG)  # _ is the opponent
+        s = s.replace('%SCORE%', f'{a:.2f} to {b:.2f}').replace('%OPP%', E(_))
     else:
         s = (s.replace('%WK14%', f'<span class="ph">[Week {REG} result]</span>')
               .replace('%VIA%', '<span class="ph">[on points / on record]</span>')
@@ -831,12 +858,12 @@ def storylines():
          + f". Gibbs sat out Week {REG} with a low ankle sprain and is expected back for Week 15; Burrow is playing through his ankle. "
          "Both teams need both.",
          needs=('Dilliams44', 'WPlummer'))
-    card("The favorite needs a QB",
+    card("The preseason favorite needs a QB",
          f"<b>calebjbauer</b>, the preseason No. 1 at {teams['calebjbauer']['pre_title']}, is in at {teams['calebjbauer']['rec']}, "
          "with Geno Smith as the last healthy-ish QB standing. Every round is a single week. Good luck.",
          needs=('calebjbauer',))
     card("The preseason No. 2 held on",
-         f"<b>Stout870</b> led the tournament through Week 9, then lost Puka Nacua, Brock Bowers, Tee Higgins, Bhayshul Tuten and "
+         f"<b>Stout870</b> led the tournament through Week 9, lost Puka Nacua, Brock Bowers, Tee Higgins, Bhayshul Tuten and "
          "Parker Washington, and still made it.", needs=('Stout870',))
     if FINAL:
         fj = teams['Free Josh Jacobs']
@@ -844,7 +871,7 @@ def storylines():
         since = max([k + 1 for k in range(REG - 1) if fj['scores'][k] >= a_] or [0])
         if fj['status'] == 'IN' and fj['odds_in'] not in (None, 0, 1) and a_ > b_:
             card("Win and in, and they won",
-                 f"<b>Free Josh Jacobs</b> needed to beat {E(opp_)} in Week {REG} and put up {a_:.2f}"
+                 f"<b>Free Josh Jacobs</b> needed to beat {E(opp_)} in Week {REG} and did it with {a_:.2f}"
                  + (f", its best score since Week {since}" if since and since < REG - 3 else "")
                  + f". Josh Jacobs himself chipped in {wkpts('Free Josh Jacobs', 'J. Jacobs', REG):.1f}. The team named after him is in.",
                  needs=('Free Josh Jacobs',))
@@ -855,9 +882,9 @@ def storylines():
             wk_best = max([r for r in order if r['lg'] == 2], key=lambda r: r['scores'][REG - 1])['name'] == r2['name']
             if 0 < before < 25:
                 card("The points race",
-                     f"<b>{E(r2['name'])}</b> went into Week {REG} {before:.2f} points ahead of {E(r3['name'])} for League 2's second points spot, "
-                     f"then put up {r2['scores'][REG - 1]:.2f}" + (" , the best score in League 2 that week" if wk_best else "").replace(' ,', ',')
-                     + f". Final margin: {r2['pts'] - r3['pts']:.2f}.", needs=(r2['name'],))
+                     f"<b>{E(r2['name'])}</b> led {E(r3['name'])} by {before:.2f} points for League 2's second points spot going into "
+                     f"Week {REG} and put up {r2['scores'][REG - 1]:.2f}" + (", the best score in League 2 that week" if wk_best else "")
+                     + f". The final margin was {r2['pts'] - r3['pts']:.2f}.", needs=(r2['name'],))
     if FINAL:  # spoilers: already-out teams that knocked a bubble team out in the last week
         for n, r in teams.items():
             a, opp, b = wk_game(n, REG)
@@ -866,6 +893,31 @@ def storylines():
                 cards.append(f'<div class="card"><div class="t">Spoiler</div><p><b>{E(n)}</b> was already out and beat '
                              f'<b>{E(opp)}</b> {a:.2f} to {b:.2f} in Week {REG}. A win would have put {E(opp)} in.</p></div>')
     return cards
+
+
+def odds_board():
+    o = ODDS['teams']
+    rows = sorted(o, key=lambda n: -o[n]['title'])
+    fav, long_ = rows[0], rows[-1]
+    h = ['<div class="sec">THE ODDS</div>',
+         f'<p class="lede"><b>{E(fav)}</b> is the favorite at {o[fav]["title_odds"]}. <b>{E(long_)}</b> is the longest shot at '
+         f'{o[long_]["title_odds"]}. PROJ is the average weekly score in the simulation; RANGE is what the team scores in eight of '
+         'ten simulated weeks.</p>',
+         '<table class="odds"><tr><th>TEAM</th><th>PROJ</th><th>RANGE</th><th>SURVIVE WK 15</th><th>TOP 3</th><th>TITLE</th>'
+         '<th>PRESEASON</th></tr>']
+    for i, n in enumerate(rows):
+        t = o[n]
+        h.append(f'<tr class="{"fav" if i == 0 else ""}"><td class="tm">{E(n)}</td><td>{t["proj"]:.1f}</td>'
+                 f'<td class="pre">{t["p10"]:.0f}&ndash;{t["p90"]:.0f}</td><td>{t["adv15_odds"]}</td><td>{t["top3_odds"]}</td>'
+                 f'<td class="ti">{t["title_odds"]}</td><td class="pre">{teams[n]["pre_title"]}</td></tr>')
+    h.append('</table>')
+    h.append(f'<p class="foot">How the odds work: {ODDS["n_sims"]:,} simulated playoffs. Each week, every player\'s score is drawn from '
+             'his own 2026 games, with recent games counting a little more, and hurt players sit out at rates set from this week\'s '
+             'news. A player on two rosters gets the same score for both. Each team plays its best lineup, same as the site, and the '
+             'bracket plays out: top five of eight, then top three, then the final. Prices include a sportsbook-style hold. Tested '
+             'on Weeks 7 to 14, the same model beat each team\'s own average and caught the actual score inside its range about four '
+             'times in five.</p>')
+    return ''.join(h)
 
 
 def page_preview():
@@ -879,6 +931,8 @@ def page_preview():
     h.append(f'<p class="foot" style="margin-bottom:10px">Every round starts from zero. Nothing from the regular season carries in. '
              f'This season the week\'s best score averaged {hi:.0f} and the third-best {third:.0f}.</p>')
     h.append(f'<div class="sec">THE FIELD</div><div class="field">{field_card(1)}{field_card(2)}</div>')
+    if ODDS:
+        h.append(odds_board())
     h.append('<div class="sec">FORM AND HEALTH</div>')
     h.append('<table class="form"><tr><th>TEAM</th><th class="r">LAST 4</th><th class="r">SEASON</th><th class="r">BEST</th>'
              '<th class="r">130+</th><th>WATCH</th></tr>')
@@ -906,32 +960,34 @@ def page_preview():
 AWARDS = [
     ("The Gold Participation Trophy", out_best['name'],
      f"{out_best['pw']:.1f} a week, {ordinal(out_best['lg_rank'])} in League {out_best['lg']} in points, {out_best['rec']}",
-     "Best team that missed the playoffs. Hang it next to the rings you didn't win."),
+     "The best team that missed the playoffs. Hang it next to the rings you didn't win."),
     ("Autopilot of the Year", "danodell",
      f"{auto['rec']} with a {apf(auto['ap'])} all-play",
      f"The autodraft finished with a better record than {nw(worse_than_auto)} people who actually showed up to draft."),
     ("The Schedule Owes You Money", unlucky['name'],
      f"{apf(unlucky['ap'])} all-play, about {nw(unlucky['exp_w'])} wins of scoring, {unlucky['rec']}",
-     ("Scored like a contender, got the record of a coin flip." if abs(unlucky['w'] / W - 0.5) <= 0.1 else
-      "Scored like a contender. The record didn't.")
-     + {'IN': " Made it anyway.", 'OUT': " Missed the playoffs."}.get(unlucky['status'], '')),
+     ("You scored like a contender and got the record of a coin flip." if abs(unlucky['w'] / W - 0.5) <= 0.1 else
+      "You scored like a contender. The record didn't.")
+     + {'IN': " You made the playoffs anyway.", 'OUT': " You also missed the playoffs."}.get(unlucky['status'], '')),
     ("So Close", closest[1],
      f"Lost {closest[2]:.2f} to {closest[4]:.2f} to {closest[3]}, Week {closest[0]}",
-     f"Lost by {closest[4] - closest[2]:.2f}. One more catch would have done it."),
+     f"You lost by {closest[4] - closest[2]:.2f}. One more catch would have done it."),
     ("Wrong Week, Buddy", hi_loss[1],
      f"{hi_loss[2]:.2f} and a loss to {hi_loss[3]} ({hi_loss[4]:.2f}), Week {hi_loss[0]}",
-     f"The highest losing score of the season, better than {sum(x[0] < hi_loss[2] for x in all_scores)} of the "
-     f"{len(all_scores)} scores posted all year. Just not that one."),
+     f"The highest losing score of the season beat {sum(x[0] < hi_loss[2] for x in all_scores)} of the "
+     f"{len(all_scores)} scores posted all year. It just didn't beat that one."),
     ("Ugly Win of the Year", lo_win[3],
      f"Won {lo_win[4]:.2f} to {lo_win[2]:.2f} over {lo_win[1]}, Week {lo_win[0]}",
-     "The lowest winning score of the season. It counts the same."),
+     "It was the lowest winning score of the season, and it counts the same."),
     ("Put It Away", blowout[3],
      f"{blowout[4]:.2f} to {blowout[2]:.2f} over {blowout[1]}, Week {blowout[0]}",
-     f"Biggest margin of the season: {blowout[4] - blowout[2]:.1f} points."
+     f"It was the biggest margin of the season: {blowout[4] - blowout[2]:.1f} points."
      + claim(blowout[4] - blowout[2] > blowout[2], f" The margin alone outscored {blowout[1]}.")),
     ("Peaked Early" if peaked else "Season High", season_hi[2],
      f"{season_hi[0]:.2f} in Week {season_hi[1]}, the season high",
-     f"Then {teams[season_hi[2]]['last4']:.1f} a week over the last four." if peaked else "The best single week anyone had."),
+     (f"You averaged {teams[season_hi[2]]['last4']:.1f} a week over the last four weeks"
+      + (" and still made the playoffs." if teams[season_hi[2]]['status'] == 'IN' else ".")) if peaked
+     else "It was the best single week anyone had."),
     ("The Basement", low_team,
      f"Lowest score of the week {nw(low_n)} times; low of {min(teams[low_team]['scores']):.2f} in Week "
      f"{teams[low_team]['scores'].index(min(teams[low_team]['scores'])) + 1}"
@@ -943,11 +999,11 @@ AWARDS = [
            "Two people spent a draft pick on him.")),
     ("Have You Seen This Man?", "De'Zhaun Stribling",
      f"{strib[0]['pts']:.1f} points, drafted " + " and ".join(f"{pick_lab(o)} by {o['team']}" for o in strib),
-     claim(strib[0]['pts'] == 0, "Hurt his deltoid in Week 1 and was never heard from again. If found, please return to tonymonster or nnjrh.",
-           "Hurt his deltoid in Week 1.")),
+     claim(strib[0]['pts'] == 0, "He hurt his deltoid in Week 1 and was never heard from again. If found, please return to tonymonster or nnjrh.",
+           "He hurt his deltoid in Week 1.")),
     ("The Hospital Wing", " and ".join(hosp_teams),
      f"{hosp_top} zero weeks each from their first six picks" if len(hosp_teams) > 1 else f"{hosp_top} zero weeks from their first six picks",
-     "Most missed weeks from early picks."),
+     "Nobody lost more games from their first six picks."),
 ]
 
 
