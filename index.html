@@ -506,7 +506,9 @@ table.race .od-d { display: inline-block; min-width: 20px; text-align: left; mar
   cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .modal-header .vs .vs-name { color: var(--concrete); border-bottom: 1px solid rgba(242,237,227,.25); }
-.modal-header .vs:hover .vs-name { border-bottom-color: var(--concrete); }  
+.modal-header .vs:hover .vs-name { border-bottom-color: var(--concrete); }
+.modal-header .vs.plain { cursor: default; }
+.modal-header .vs .vs-field { color: var(--concrete); }  
 .modal-close {
   width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(242,237,227,.2);
   background: transparent; color: var(--muted); font-size: 14px;
@@ -1377,15 +1379,16 @@ function renderLive(data) {
   const wk = Math.min(currentWeekHasScores ? currentWeek : currentWeek - 1, CONFIG.totalWeeks);
   if (wk < 1) return;
 
-  // Playoff weeks: teams that missed the playoffs, or were knocked out before
-  // this week, are shown muted.
+  // Playoff weeks: only teams still alive that week (a team knocked out this week still shows),
+  // ranked among themselves. Teams that missed the playoffs or went out earlier aren't listed.
   let stillIn = null;
   if (wk >= CONFIG.playoffStart) {
     stillIn = new Set();
     playoffState(data).rows.forEach(x => { if (x.out == null || x.out >= wk) stillIn.add(x.t); });
   }
 
-  const allTeams = [...data.teams].sort((a,b) => (b.scores[wk-1]||0) - (a.scores[wk-1]||0));
+  const pool = stillIn ? data.teams.filter(t => stillIn.has(t)) : data.teams;
+  const allTeams = [...pool].sort((a,b) => (b.scores[wk-1]||0) - (a.scores[wk-1]||0));
   const filtered = liveFilter === 'all' ? allTeams : allTeams.filter(t => String(t.leagueIdx) === liveFilter);
 
   let html = `<div class="live-header">`;
@@ -1410,7 +1413,7 @@ function renderLive(data) {
   html += '</tr></thead><tbody>';
   filtered.forEach((t, i) => {
     const pts = (t.scores[wk-1]||0).toFixed(1);
-    html += `<tr class="${stillIn && !stillIn.has(t) ? 'po-out' : ''}" style="cursor:pointer" onclick="openRoster('${t.leagueId}',${t.rosterId},${wk-1})"><td class="col-rank">${i+1}</td>`;
+    html += `<tr style="cursor:pointer" onclick="openRoster('${t.leagueId}',${t.rosterId},${wk-1})"><td class="col-rank">${i+1}</td>`;
     html += `<td><span class="team-link">${t.name}</span>`;
     html += ` <span class="league-badge ${CONFIG.leagueColors[t.leagueIdx]||"league-0"}">L${t.leagueIdx+1}</span></td>`;
     html += `<td class="col-pts">${pts}</td></tr>`;
@@ -1464,11 +1467,19 @@ function openRoster(leagueId, rosterId, weekIdx) {
   html += `<div style="display:flex;align-items:center;gap:8px">`;
   html += `<span class="label">WEEK ${week}</span>`;
   html += `<span class="league-badge ${CONFIG.leagueColors[leagueIdx]||"league-0"}">L${leagueIdx+1}</span>`;
-  // opponent that week (tap to open their roster for the same week)
-  const oppId = team.opp ? team.opp[weekIdx] : null;
-  const opp = oppId != null ? _appData.teams.find(t => t.leagueId === leagueId && t.rosterId === oppId) : null;
-  if (opp && opp.rosters && opp.rosters[weekIdx]) {
-    html += `<span class="vs" onclick="openRoster('${leagueId}',${opp.rosterId},${weekIdx})">vs <span class="vs-name">${opp.name}</span></span>`;
+  // opponent that week (tap to open their roster for the same week).
+  // Playoff weeks aren't head-to-head (Sleeper's matchups then are for the app only): teams still alive
+  // that week play the whole field; everyone else shows nothing.
+  if (week > CONFIG.regularSeasonWeeks) {
+    const po = playoffState(_appData);
+    const pr = po && po.rows.find(x => x.t === team);
+    if (pr && (pr.out == null || week <= pr.out)) html += `<span class="vs plain">vs <span class="vs-field">Playoff Field</span></span>`;
+  } else {
+    const oppId = team.opp ? team.opp[weekIdx] : null;
+    const opp = oppId != null ? _appData.teams.find(t => t.leagueId === leagueId && t.rosterId === oppId) : null;
+    if (opp && opp.rosters && opp.rosters[weekIdx]) {
+      html += `<span class="vs" onclick="openRoster('${leagueId}',${opp.rosterId},${weekIdx})">vs <span class="vs-name">${opp.name}</span></span>`;
+    }
   }
   // points finish that week across all teams (both leagues)
   const finish = 1 + _appData.teams.filter(t => (t.scores[weekIdx] || 0) > score).length;
