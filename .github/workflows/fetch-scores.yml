@@ -16,6 +16,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # the newest main when the job starts. Without this, checkout uses the commit from when the run
+          # was dispatched, and a run that sits in GitHub's queue (35-45 min on Dec 20) commits on stale data
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -36,5 +40,16 @@ jobs:
             # the Sleeper cache rides along only when scores changed
             git add data/sleeper-cache.json 2>/dev/null || true
             git commit -m "Update scores $(date -u +'%b %d %H:%M UTC')"
-            git push
+            # if another update landed in the meantime, replay this one on top and retry;
+            # on a conflict this run's data wins (-X theirs), since it was fetched seconds ago
+            for i in 1 2 3; do
+              if git push; then exit 0; fi
+              echo "Push rejected: another update landed first. Rebasing this one on top (attempt $i)."
+              if ! git pull --rebase -X theirs origin main; then
+                git rebase --abort 2>/dev/null || true
+                echo "Rebase failed; leaving it to the next run."
+                exit 0
+              fi
+            done
+            echo "Could not push after 3 tries; the next run will catch up."
           fi
