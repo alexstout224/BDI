@@ -1,0 +1,109 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>BDI 2026 Final Preview</title><style>
+:root{--ground:#142334;--up:#1a2d40;--well:#0f1b29;--concrete:#F2EDE3;--muted:#C3B7A0;--gold:#E0A83C;--blue:#4A7CA6;--blue-l:#8DB3D6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1520;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--concrete)}
+.page{width:820px;background:var(--ground);padding:28px 32px 20px;margin:0 auto 24px}
+header{text-align:center;padding-bottom:12px;border-bottom:2px solid var(--gold);margin-bottom:12px}
+.k{font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:bold}
+h1{font-size:28px;letter-spacing:.12em;margin:6px 0 4px}
+.sub{font-size:12.5px;color:var(--muted);letter-spacing:.05em}
+.draft{display:inline-block;margin-top:8px;font-size:10px;letter-spacing:.2em;color:var(--gold);border:1px solid var(--gold);padding:3px 8px;border-radius:3px}
+.sec{font-size:12px;letter-spacing:.24em;color:var(--gold);font-weight:bold;margin:16px 0 8px}
+.lede{font-size:12.5px;line-height:1.5;color:var(--concrete);margin-bottom:10px}
+.lede b{color:var(--gold)}
+table.board{width:100%;border-collapse:collapse;font-size:12px}
+table.board th{font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-weight:bold;text-align:left;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.board td{padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.08);white-space:nowrap}
+table.board tr.alt td{background:rgba(255,255,255,.025)}
+table.board .r{text-align:right}
+table.board .n{color:var(--muted);width:22px}
+table.board .tm{font-weight:bold}
+.aka{font-weight:normal;color:var(--muted);font-size:10.5px;margin-left:6px}
+.lgc{font-size:10px;color:var(--muted);letter-spacing:.08em}
+.mut{color:var(--muted)}
+.b{font-weight:bold}
+.mv{display:inline-block;width:30px;text-align:right;font-size:11px}
+.up{color:var(--gold)} .dn{color:var(--blue-l)}
+.st{display:inline-block;font-size:9px;letter-spacing:.12em;font-weight:bold;padding:2px 6px;border-radius:3px;min-width:62px;text-align:center}
+.st.in{background:var(--gold);color:var(--ground)}
+.st.alive{border:1px solid var(--gold);color:var(--gold)}
+.st.long{border:1px solid rgba(195,183,160,.45);color:var(--muted)}
+.st.out{color:rgba(195,183,160,.55)}
+.team .st.out{min-width:0;padding-left:0}
+.foot{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--up);border-radius:6px;padding:11px 13px}
+.card .t{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:bold;margin-bottom:6px;text-transform:uppercase}
+.card .t .if{color:var(--muted);font-weight:normal}
+.card p{font-size:12.2px;line-height:1.5}
+.card p b{color:var(--gold);font-weight:bold}
+.card p em,.team p em,.ifs em{color:var(--blue-l);font-style:normal;font-weight:bold}
+.lede em{color:var(--blue-l);font-style:normal;font-weight:bold}
+.team{background:var(--up);border-radius:6px;padding:10px 13px;margin-bottom:8px;border-left:3px solid transparent}
+.team.in{border-left-color:var(--gold)}
+.team.alive{border-left-color:rgba(224,168,60,.45)}
+.team .hd{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.team .nm{font-size:15px;font-weight:bold}
+.team .meta{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:.03em}
+.team .meta b{color:var(--concrete)}
+.team p{font-size:12.2px;line-height:1.5}
+.team p b,.ifs b{color:var(--gold);font-weight:bold}
+.ifs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.ifs div{border:1px dashed rgba(195,183,160,.4);border-radius:4px;padding:5px 8px;font-size:11.5px;line-height:1.45;color:var(--concrete)}
+.ifs .ifk{display:block;font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:bold;margin-bottom:2px}
+.ph{color:var(--muted);font-style:italic}
+.fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.fmt div{background:var(--well);border-radius:5px;padding:9px 11px;text-align:center}
+.fmt .w{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:bold}
+.fmt .x{font-size:20px;font-weight:bold;margin:3px 0 2px}
+.fmt .y{font-size:11px;color:var(--muted)}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field .card ul{list-style:none;font-size:12.2px;line-height:1.5}
+.field .card li{padding-left:12px;position:relative;margin-top:3px}
+.field .card li:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;background:var(--gold)}
+.field .card li.miss:before{background:rgba(195,183,160,.5)}
+.field .card li.miss{color:var(--muted)}
+.field .card li b{color:var(--gold)}
+.field .card li .x{color:var(--muted);font-size:11px}
+table.form{width:100%;border-collapse:collapse;font-size:11.8px}
+table.form th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.form td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);vertical-align:top}
+table.form .r{text-align:right;white-space:nowrap}
+table.form .tm{font-weight:bold;white-space:nowrap}
+table.form .w{color:var(--muted);font-size:11.2px;line-height:1.4;white-space:normal}
+table.odds{width:100%;border-collapse:collapse;font-size:12px}
+table.odds th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.odds th:first-child,table.odds td:first-child{text-align:left}
+table.odds td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);text-align:right;white-space:nowrap}
+table.odds td.tm{font-weight:bold}
+table.odds td.ti{color:var(--gold);font-weight:bold;font-size:13px}
+table.odds td.pre{color:var(--muted)}
+table.odds tr.fav td{background:rgba(224,168,60,.08)}
+table.form tr.grp td{font-size:9.5px;letter-spacing:.2em;color:var(--gold);font-weight:bold;padding-top:10px;border-bottom:none}
+.tg{font-size:10.5px;color:var(--muted);white-space:nowrap;letter-spacing:.02em;font-weight:normal}
+.aw{background:var(--up);border-radius:6px;padding:11px 13px;border-top:3px solid var(--gold)}
+.aw .t{font-size:10.5px;letter-spacing:.18em;color:var(--gold);font-weight:bold}
+.aw .who{font-size:17px;font-weight:bold;margin:5px 0 2px}
+.aw .num{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.aw p{font-size:12.2px;line-height:1.45}
+footer{margin-top:12px;font-size:10px;color:var(--muted);opacity:.85;text-align:center}
+
+table.path{width:100%;border-collapse:collapse;font-size:12px}
+table.path th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.path th:first-child,table.path td:first-child{text-align:left}
+table.path td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);text-align:right;white-space:nowrap}
+table.path td.tm{font-weight:bold}
+table.path .rk{color:var(--muted);font-size:10.5px;margin-left:4px}
+table.path td.now{color:var(--gold);font-weight:bold}
+.props{display:grid;grid-template-columns:1fr;gap:2px;margin-top:10px}
+.props div{display:flex;justify-content:space-between;gap:10px;font-size:11.8px;border-bottom:1px dotted rgba(195,183,160,.25);padding:4px 0}
+.props span:last-child{color:var(--gold);font-weight:bold;white-space:nowrap}
+table.when{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+table.when th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.when td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);vertical-align:top;line-height:1.4}
+table.when td.slot{font-weight:bold;white-space:nowrap}
+table.when td.slot span{display:block;font-weight:normal;color:var(--muted);font-size:10.5px}
+table.when td.nobody{color:rgba(195,183,160,.45)}
+table.when td .two{color:var(--blue-l);font-weight:bold}
+table.when td .p{white-space:nowrap}
+</style></head><body><section class="page" id="f1"><header><div class="k">BIG DAM INVITATIONAL</div><h1>THE FINAL</h1><div class="sub">Week 17 · three teams, one week, everybody starts at zero</div><div class="draft">ODDS AND INJURY NOTES AS OF DEC 29</div></header><div class="fmt"><div><div class="w">1ST</div><div class="x">$240</div><div class="y">champion</div></div><div><div class="w">2ND</div><div class="x">$100</div><div class="y">runner-up</div></div><div><div class="w">3RD</div><div class="x">$60</div><div class="y">nobody leaves empty-handed</div></div></div><div class="sec">HOW THEY GOT HERE</div><table class="path"><tr><th>TEAM</th><th>SEASON (POINTS RANK OF 24)</th><th>WEEK 15</th><th>WEEK 16</th><th>PRESEASON</th><th>AFTER WK 14</th><th>NOW</th></tr><tr class="fav"><td class="tm">BowB4MePeasant777 <span class="lgc">L2</span></td><td>8-6 · 1,722.5<span class="rk">2nd</span></td><td>143.34<span class="rk">1st of 8</span></td><td>103.98<span class="rk">3rd of 5</span></td><td class="pre">+1350</td><td class="pre">+240</td><td class="now">+115</td></tr><tr class=""><td class="tm">calebterry <span class="lgc">L2</span></td><td>11-3 · 1,751.7<span class="rk">1st</span></td><td>132.60<span class="rk">2nd of 8</span></td><td>124.74<span class="rk">1st of 5</span></td><td class="pre">+2000</td><td class="pre">+325</td><td class="now">+140</td></tr><tr class=""><td class="tm">Free Josh Jacobs <span class="lgc">L1</span></td><td>8-6 · 1,643.8<span class="rk">7th</span></td><td>111.98<span class="rk">5th of 8</span></td><td>107.04<span class="rk">2nd of 5</span></td><td class="pre">+1700</td><td class="pre">+1200</td><td class="now">+350</td></tr></table><p class="foot">Title odds at three points in the season. Free Josh Jacobs was Tractorcito on the preseason board.</p><div class="sec">THE ODDS</div><p class="lede"><b>BowB4MePeasant777</b> is a slight favorite at +115, and the top two are close enough that one Wednesday injury report could flip them. PROJ is the average simulated score; RANGE is where it lands in eight of ten simulations. EXPECTED TAKE is the payout each team averages across the simulations.</p><table class="odds"><tr><th>TEAM</th><th>PROJ</th><th>RANGE</th><th>WIN</th><th>2ND</th><th>3RD</th><th>EXPECTED TAKE</th></tr><tr class="fav"><td class="tm">BowB4MePeasant777</td><td>129.7</td><td class="pre">101&ndash;160</td><td class="ti">+115</td><td>+200</td><td>+250</td><td>$148</td></tr><tr class=""><td class="tm">calebterry</td><td>128.2</td><td class="pre">102&ndash;156</td><td class="ti">+140</td><td>+170</td><td>+250</td><td>$142</td></tr><tr class=""><td class="tm">Free Josh Jacobs</td><td>119.2</td><td class="pre">92&ndash;147</td><td class="ti">+350</td><td>+190</td><td>+105</td><td>$110</td></tr></table><div class="props"><div><span>Winning score, over or under 143.5</span><span>over −110 / under −115</span></div><div><span>Title decided by fewer than 5 points</span><span>+400</span></div><div><span>Monday night changes who is in first</span><span>+650</span></div><div><span>League 2 head to head</span><span>calebterry −105 / BowB4MePeasant777 −120</span></div></div><div class="sec">WHEN IT HAPPENS</div><table class="when"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup><tr><th>CENTRAL TIME</th><th>CALEBTERRY</th><th>FREE JOSH JACOBS</th><th>BOWB4MEPEASANT777</th></tr><tr><td class="slot">THU Dec 31, 7:15 pm<span>BAL at CIN</span></td><td><span class="p">D. Henry</span>, <span class="p two">S. Perine</span>, <span class="p">E. Sarratt</span></td><td><span class="p two">S. Perine</span></td><td class="nobody">nobody</td></tr><tr><td class="slot">SAT Jan 2, 3:30 and 7 pm<span>WAS at JAX · KC at LAC</span></td><td><span class="p">T. Kelce</span>, <span class="p">E. Johnson</span></td><td><span class="p">K. Walker III</span>, <span class="p">T. Lawrence</span></td><td><span class="p">J. Meyers</span>, <span class="p">A. Williams</span></td></tr><tr><td class="slot">SUN Jan 3, noon<span>8 games</span></td><td><span class="p">T. Pollard</span>, <span class="p">B. Corum</span>, <span class="p">M. Nabers</span>, <span class="p">G. Smith</span></td><td><span class="p">C. Olave</span>, <span class="p">T. Etienne Jr.</span>, <span class="p">T. Hockenson</span></td><td><span class="p">D. Prescott</span>, <span class="p">C. Ward</span>, <span class="p">B. Robinson</span>, <span class="p">J. Williams (RB)</span>, <span class="p">D. Moore</span>, <span class="p">J. Coker</span></td></tr><tr><td class="slot">SUN 3:05 and 3:25 pm<span>DET at CHI · PHI at SF · LV at ARI</span></td><td><span class="p two">A. St. Brown</span>, <span class="p">L. Burden III</span>, <span class="p">S. LaPorta</span></td><td><span class="p two">A. St. Brown</span>, <span class="p">J. Goff</span>, <span class="p">T. Tucker</span></td><td><span class="p">D. Smith</span>, <span class="p">J. Williams (WR)</span></td></tr><tr><td class="slot">SNF Jan 3, 7:20 pm<span>DEN at NE</span></td><td><span class="p">B. Nix</span>, <span class="p">J. Waddle</span></td><td><span class="p">T. Franklin</span></td><td><span class="p">P. Bryant</span></td></tr><tr><td class="slot">MNF Jan 4, 7:15 pm<span>HOU at GB</span></td><td><span class="p">J. Love</span></td><td><span class="p two">J. Jacobs</span>, <span class="p two">D. Schultz</span></td><td><span class="p two">J. Jacobs</span>, <span class="p two">D. Schultz</span></td></tr></table><p class="foot">Names in blue are on two finalists' rosters, so they score for both. Week 17 opens on New Year's Eve.</p><div class="sec">STORYLINES</div><div class="grid"><div class="card"><div class="t">The Samaje Perine game</div><p>With Chase Brown out, <b>Samaje Perine</b> scored 30.1 in Week 16 for both <b>calebterry</b> and <b>Free Josh Jacobs</b>. calebterry would have advanced anyway at 103.44. Free Josh Jacobs would have scored 81.64 and finished fourth, and <b>tonymonster</b> would be in this final. Brown was a full participant on Monday's estimated practice report, so Perine is probably back to the bench role.</p></div><div class="card"><div class="t">Free Josh Jacobs has Josh Jacobs. So does BowB4MePeasant777</div><p>The team renamed after him still rosters him, and so does <b>BowB4MePeasant777</b>. They get the same points for him; it only matters if one team uses him and the other doesn't. He plays Monday night against Houston, in the same game as <b>calebterry</b>'s quarterback, <b>Jordan Love</b>. Monday night changes who is in first at +650.</p></div><div class="card"><div class="t">Nothing to roast here. Still annoying.</div><p><b>calebterry</b> scored the most points in the tournament (1,751.7), went 11-3, and is the only finalist to finish top two in both playoff weeks (2nd, then 1st). Preseason, the board had it 8th of 24 at +2000.</p></div><div class="card"><div class="t">League 1&#x27;s last stand</div><p><b>Free Josh Jacobs</b> is the only League 1 team left. It needed a Week 14 win to get in, was +1200 after that, finished fifth of eight in Week 15 with 6.04 points to spare over calebjbauer, then got the Perine game. It's the long shot again, at +350.</p></div><div class="card"><div class="t">The favorite got a scare</div><p><b>BowB4MePeasant777</b> was the favorite after Week 14 at +240 and posted the best playoff score yet, 143.34 in Week 15. Then came 103.98 in Week 16 and a 5.80-point escape over tonymonster. <b>Bijan Robinson</b> (knee) is day-to-day, with an update due Wednesday: if he plays, BowB4MePeasant777 is −115; if he sits, it's +150 and calebterry becomes the favorite at +120.</p></div><div class="card"><div class="t">League 2, again</div><p>The final has both of League 2's points qualifiers, who finished first and second in points across all 24 teams. They met once, in Week 9, and <b>calebterry</b> won 126.28 to 110.00. Head to head this week: calebterry −105, BowB4MePeasant777 −120.</p></div></div><div class="sec">INJURY WATCH</div><table class="form"><tr><th>TEAM</th><th>WATCH</th></tr><tr><td class="tm">calebterry</td><td class="w"><b>Derrick Henry</b> ran 17 times for 24 yards and lost a fumble in Week 16 while Justice Hill ran for 102. <b>Samaje Perine</b> is likely back to backup duty with Chase Brown returning. <b>Amon-Ra St. Brown</b> played through a rib injury in Week 16. <b>Jordan Love</b> is healthy, and the Packers are playing to stay alive.</td></tr><tr><td class="tm">Free Josh Jacobs</td><td class="w"><b>Davante Adams</b> could play for the first time since Week 6, but Sean McVay called it "less likely than likely." <b>Pat Freiermuth</b> missed Week 16 (knee, hamstring). <b>Terry McLaurin</b> and <b>Jayden Reed</b> are out. If Bijan sits, <b>Brian Robinson Jr.</b> starts for Atlanta again.</td></tr><tr><td class="tm">BowB4MePeasant777</td><td class="w"><b>Bijan Robinson</b> (knee) missed his first career game in Week 16 and is day-to-day for a Falcons team that has been eliminated. <b>DJ Moore</b> hyperextended his left knee on Christmas, then came back to catch the winning touchdown. <b>Tucker Kraft</b> and <b>Jayden Reed</b> are on injured reserve. Most of the lineup plays Sunday at noon.</td></tr></table><p class="foot">How the odds work: 40,000 simulated Week 17s with the same player-level model as the playoff preview, now using every 2026 game through Week 16. Each player's score is drawn from his own games, recent ones counting a little more, and injured players sit at rates set from the news above. A player on two rosters scores the same for both. Perine's Week 16 is left out of his history because it came as the starter. Prices include a sportsbook-style hold.</p><footer>bigdaminvitational.com</footer></section></body></html>

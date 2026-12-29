@@ -332,3 +332,28 @@ Field: L1 tonymonster, Dilliams44 (points), calebjbauer, Free Josh Jacobs (recor
   Trap: several results are his 2025 torn ACL (Week 9 vs Carolina). Sources disagree on which knee; left out.
 - Mike Evans (jsjoslin18): playing through Achilles tendinitis, 1-18 in Week 14, DNP Monday. [NBC Sports]
 - Search trap: "Steelers Jaguars MNF" returned old box scores; confirmed the game was over from the score feed instead.
+
+## Week 17 final preview (looked up Dec 29, 2026)
+
+Finalists: calebterry, Free Josh Jacobs, BowB4MePeasant777 (from data/scores.json, Weeks 15 and 16).
+
+- Bijan Robinson (ATL, knee): missed Week 16, his first career missed game; Stefanski on Dec 28: day-to-day, "better update" Wednesday, will play if healthy; Falcons eliminated. Modeled at 45%.
+  - rotowire.com/football/headlines/bijan-robinson-injury-deemed-day-to-day-by-head-coach-655690
+  - nbcsports.com/fantasy/football/player-news/2026-12-28/stefanski-bijan-and-london-will-play-if-healthy
+  - newsminimalist.com (Saints-Falcons line moved to NO -3; Falcons eliminated)
+- Samaje Perine (CIN): 20-137-1 rushing, 3-29-1 receiving in Week 16 with Chase Brown (ankle) out. Brown full participant on Monday's estimated report and expected back Thursday. Perine's Week 16 left out of his history in finals_odds.py.
+  - nbcsports.com/nfl/samaje-perine/5368/news; thefantasyfootballers.com/news/655384
+  - nbcsports.com/fantasy/football/news/nfl-week-17-injury-report-updates-on-bijan-robinson-drake-london-davante-adams-and-jahmyr-gibbs (Dec 29)
+- Derrick Henry (BAL): 17 carries, 24 yards, lost fumble returned for a TD in Week 16; Justice Hill ran for 102.
+  - nbcsports.com/fantasy/football/player-news/2026-12-27/henry-loses-fumble-late-in-24-yard-outing
+- Davante Adams (LAR): IR after hamstring tendon surgery; McVay "less likely than likely" for Week 17. Modeled at 30%. (NBC Week 17 injury report, Dec 29)
+- Pat Freiermuth (PIT): out Week 16, knee/hamstring; no Week 17 update yet. Modeled at 50%.
+  - foxsports.com/articles/nfl/steelers-te-pat-freiermuth-will-miss-sundays-game-against-carolina-with-kneehamstring-injuries
+- DJ Moore (BUF): hyperextended left knee on Christmas at DEN, returned and caught the winning TD; status for Week 17 at MIA open. Modeled at 80%.
+  - thefantasyfootballers.com/news/655248/dj-moore-discusses-knee-injury/; ibtimes.co.uk DJ Moore injury update
+- Jordan Love (GB): healthy; 21-of-37, 270 yards, 2 TD, 2 INT in the Week 16 loss at CHI. Packers 8-7, host HOU on MNF Jan 4.
+  - nbcsports.com/fantasy/football/player-news/2026-12-25/jordan-love-throws-2-tds-2-ints-in-loss-to-bears; yardbarker (GB -3.5)
+- Tucker Kraft and Jayden Reed (GB): injured reserve. clutchpoints.com Texans vs. Packers Week 17 predictions
+- Terry McLaurin (WAS): season-ending patellar tendon rupture (NBC Week 17 injury report)
+- Amon-Ra St. Brown (DET): ribs, played through it in Week 16 (NBC Week 17 injury report)
+- Dalton Schultz (HOU): healthy, 0 catches on 1 target in a rainy Week 16. cbssports.com texans-dalton-schultz-catchless-on-christmas-eve

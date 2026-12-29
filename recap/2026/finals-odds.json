@@ -1,0 +1,97 @@
+{
+ "n_sims": 40000,
+ "seed": 20261229,
+ "news_as_of": "Dec 29",
+ "history_through": 16,
+ "teams": {
+  "calebterry": {
+   "win": 0.37765,
+   "second": 0.353925,
+   "third": 0.268425,
+   "win_odds": "+140",
+   "proj": 128.1763435850254,
+   "p10": 102.17150271943927,
+   "p90": 155.6712857505085,
+   "take": 142.134,
+   "availability_notes": [
+    "A. St. Brown: ribs, played through it in Week 16 (92%)"
+   ]
+  },
+  "Free Josh Jacobs": {
+   "win": 0.20325,
+   "second": 0.33205,
+   "third": 0.4647,
+   "win_odds": "+350",
+   "proj": 119.24285159407566,
+   "p10": 92.22617345318707,
+   "p90": 147.32223621725262,
+   "take": 109.86699999999999,
+   "availability_notes": [
+    "A. St. Brown: ribs, played through it in Week 16 (92%)",
+    "D. Adams: hamstring tendon surgery; McVay: \"less likely than likely\" for Week 17 (30%)",
+    "P. Freiermuth: knee/hamstring, missed Week 16, no update yet (50%)",
+    "J. Reed: injured reserve (0%)",
+    "T. McLaurin: patellar tendon, out for the season (0%)",
+    "D. Schultz: healthy: 0 catches on 1 target in the rain in Week 16 (94%)"
+   ]
+  },
+  "BowB4MePeasant777": {
+   "win": 0.4191,
+   "second": 0.314025,
+   "third": 0.266875,
+   "win_odds": "+115",
+   "proj": 129.7085473334659,
+   "p10": 100.93918720027182,
+   "p90": 159.6471760109791,
+   "take": 147.99899999999997,
+   "availability_notes": [
+    "J. Dart: has not played since Week 2 (0%)",
+    "B. Robinson: knee, missed Week 16; day-to-day, Falcons eliminated, update Wednesday (45%)",
+    "D. Moore: hyperextended left knee on Christmas, returned to catch the winning TD (80%)",
+    "T. Kraft: knee, injured reserve (0%)",
+    "J. Reed: injured reserve (0%)",
+    "D. Schultz: healthy: 0 catches on 1 target in the rain in Week 16 (94%)"
+   ]
+  }
+ },
+ "props": {
+  "winning_score_line": 143.5,
+  "winning_score_over": {
+   "p": 0.494075,
+   "yes": "\u2212110",
+   "no": "\u2212115"
+  },
+  "margin_under_5": {
+   "p": 0.182375,
+   "yes": "+400",
+   "no": "\u2212600"
+  },
+  "ct_over_bow": {
+   "p": 0.482625,
+   "ct": "\u2212105",
+   "bow": "\u2212120"
+  },
+  "mnf_flips_leader": {
+   "p": 0.124,
+   "yes": "+650",
+   "no": "\u22121000"
+  },
+  "someone_under_100": {
+   "p": 0.313325,
+   "yes": "+200",
+   "no": "\u2212250"
+  }
+ },
+ "bijan": {
+  "plays": {
+   "calebterry": "+170",
+   "Free Josh Jacobs": "+400",
+   "BowB4MePeasant777": "\u2212115"
+  },
+  "sits": {
+   "calebterry": "+120",
+   "Free Josh Jacobs": "+300",
+   "BowB4MePeasant777": "+150"
+  }
+ }
+}
