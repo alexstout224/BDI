@@ -1,10 +1,10 @@
 """Finals preview page (Week 17), in the same style as the season recap.
 
-    python3 recap/2026/finals_odds.py      # odds and props -> finals-odds.json
+    python3 recap/2026/finals_odds.py      # the line -> finals-odds.json
     python3 recap/2026/build_finals.py     # -> finals.html
     NODE_PATH=$(npm root -g) node recap/2026/render_finals.js <outdir>   # PNG + PDF
 
-Scores and odds come from the data; the storylines are hand-written around them and assert the facts they
+Scores and the line come from the data; the storylines are hand-written around them and assert the facts they
 lean on, so a rerun with different numbers fails loudly instead of printing something stale.
 """
 import html, json, os, re
@@ -13,21 +13,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
 d = json.load(open('data/scores.json'))
 O = json.load(open(os.path.join(HERE, 'finals-odds.json')))
-pre = json.load(open(os.path.join(HERE, 'preseason-board.json')))
-wk14 = json.load(open(os.path.join(HERE, 'playoff-odds.json')))['teams']
 T = {t['name'].strip(): t for t in d['teams']}
 CT, FJ, BW = 'calebterry', 'Free Josh Jacobs', 'BowB4MePeasant777'
-FINAL = [CT, FJ, BW]
+FINAL = [CT, BW, FJ]   # display order: season points
 FIELD8 = [CT, BW, FJ, 'tonymonster', 'Dilliams44', 'calebjbauer', 'WPlummer', 'jsjoslin18']
 sc = lambda n, w: T[n]['scores'][w - 1]
 w15 = sorted(FIELD8, key=lambda n: -sc(n, 15))
 w16 = sorted(w15[:5], key=lambda n: -sc(n, 16))
 assert sorted(w16[:3]) == sorted(FINAL), w16
+assert FINAL == sorted(FINAL, key=lambda n: -sum(T[n]['scores'][:14]))
 season = sorted(d['teams'], key=lambda t: -sum(t['scores'][:14]))
 srank = {t['name'].strip(): i + 1 for i, t in enumerate(season)}
 rec = {n: f"{T[n]['race']['w']}-{T[n]['race']['l']}" for n in FINAL}
-PRE = {CT: pre[CT][4], BW: pre[BW][4], FJ: pre['Tractorcito'][4]}
-o = O['teams']; P = O['props']
+o = O['teams']
 
 
 def ordinal(k):
@@ -48,92 +46,95 @@ def pts(n, w, name):
     return next(p['pts'] for p in T[n]['rosters'][w - 1] if p['n'] == name)
 
 
-# ---- facts the storylines lean on
-fj_wo = opt(T[FJ]['rosters'][15], {'S. Perine'}); ct_wo = opt(T[CT]['rosters'][15], {'S. Perine'})
+# ---- facts the page leans on
+fj_wo = opt(T[FJ]['rosters'][15], {'S. Perine'})
 perine = pts(FJ, 16, 'S. Perine'); assert perine == pts(CT, 16, 'S. Perine') and perine >= 25
-assert fj_wo < sc('tonymonster', 16) < sc(BW, 16) and ct_wo > sc('tonymonster', 16)
-h2h = [w + 1 for w in range(14) if T[CT]['opp'][w] == T[BW]['rosterId']]
-assert h2h == [9] and sc(CT, 9) > sc(BW, 9)
-assert srank[CT] == 1 and srank[BW] == 2
+assert fj_wo < sc('tonymonster', 16) < sc(BW, 16)
+assert [w + 1 for w in range(14) if T[CT]['opp'][w] == T[BW]['rosterId']] == [9] and sc(CT, 9) > sc(BW, 9)
+assert srank[CT] == 1
 assert w15.index(CT) < 2 and w16.index(CT) < 2 and not (w15.index(BW) < 2 and w16.index(BW) < 2)
-assert w15[0] == BW and w15.index(FJ) == 4 and w16.index(BW) == 2
-fav = max(FINAL, key=lambda n: o[n]['win'])
-two_wk = {n: sc(n, 15) + sc(n, 16) for n in FINAL}
-assert max(two_wk, key=two_wk.get) == CT
-
-
-def fmt_odds(p, hold=0.05):
-    import sys; sys.path.insert(0, HERE)
-    from playoff_odds import american, fmt
-    return fmt(american(p, hold))
-
+assert w15[0] == BW and sc(BW, 15) == max(sc(n, w) for n in FIELD8 for w in (15, 16))
+VIA = {n: ('points' if T[n]['race'].get('viaPts') else 'record') for n in FINAL}
+assert VIA == {CT: 'points', BW: 'points', FJ: 'record'}
+assert sum(1 for t in d['teams'] if t['leagueIdx'] == 0 and t['name'].strip() in FINAL) == 1
 
 CSS = re.search(r'<style>(.*?)</style>', open(os.path.join(HERE, 'recap.html')).read(), re.S).group(1)
 CSS += """
-table.path{width:100%;border-collapse:collapse;font-size:12px}
-table.path th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
-table.path th:first-child,table.path td:first-child{text-align:left}
-table.path td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);text-align:right;white-space:nowrap}
-table.path td.tm{font-weight:bold}
-table.path .rk{color:var(--muted);font-size:10.5px;margin-left:4px}
-table.path td.now{color:var(--gold);font-weight:bold}
-.props{display:grid;grid-template-columns:1fr;gap:2px;margin-top:10px}
-.props div{display:flex;justify-content:space-between;gap:10px;font-size:11.8px;border-bottom:1px dotted rgba(195,183,160,.25);padding:4px 0}
-.props span:last-child{color:var(--gold);font-weight:bold;white-space:nowrap}
-table.when{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
-table.when th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
-table.when td{padding:6px 6px;border-bottom:1px solid rgba(195,183,160,.08);vertical-align:top;line-height:1.4}
+.page{padding:22px 30px 16px}
+header{padding-bottom:10px;margin-bottom:4px}
+h1{margin:4px 0 3px}
+.draft{margin-top:6px}
+.sec{margin:12px 0 6px}
+.fins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fin{background:var(--up);border-radius:6px;padding:9px 12px 7px}
+.fin .hd{display:flex;align-items:baseline;gap:6px}
+.fin .nm{font-size:14.5px;font-weight:bold}
+.fin .ln{margin-left:auto;font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-weight:bold}
+.fin .ln b{color:var(--gold);font-size:12.5px;letter-spacing:0;margin-left:5px}
+.fin .tag{font-size:11px;color:var(--gold);margin:2px 0 5px}
+.fin .row{display:flex;justify-content:space-between;font-size:11.8px;padding:3px 0;border-top:1px solid rgba(195,183,160,.1)}
+.fin .row span:first-child{color:var(--muted)}
+.fin .row .pl{color:var(--muted);font-size:10.5px;margin-left:6px}
+.grid{gap:8px}
+.card{padding:9px 12px}
+.card .t{margin-bottom:4px}
+.card p{font-size:12px;line-height:1.45}
+table.when{width:100%;border-collapse:collapse;font-size:11.2px;table-layout:fixed}
+table.when th{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid rgba(195,183,160,.35)}
+table.when td{padding:4px 6px;border-bottom:1px solid rgba(195,183,160,.08);vertical-align:top;line-height:1.35}
 table.when td.slot{font-weight:bold;white-space:nowrap}
 table.when td.slot span{display:block;font-weight:normal;color:var(--muted);font-size:10.5px}
 table.when td.nobody{color:rgba(195,183,160,.45)}
 table.when td .two{color:var(--blue-l);font-weight:bold}
 table.when td .p{white-space:nowrap}
+table.form td{padding:5px 6px}
+table.form .w{font-size:11.2px;line-height:1.4}
+.foot{margin-top:6px}
+footer{margin-top:8px}
 """
 
 
 def header():
     return ('<header><div class="k">BIG DAM INVITATIONAL</div><h1>THE FINAL</h1>'
-            '<div class="sub">Week 17 · three teams, one week, everybody starts at zero</div>'
-            f'<div class="draft">ODDS AND INJURY NOTES AS OF {O["news_as_of"].upper()}</div></header>')
+            '<div class="sub">Week 17 · three teams, one week, everybody starts at zero · 1st $240 · 2nd $100 · 3rd $60</div>'
+            f'<div class="draft">INJURY NOTES AS OF {O["news_as_of"].upper()}</div></header>')
 
 
-def path_table():
-    rows = []
-    for n in sorted(FINAL, key=lambda n: -o[n]['win']):
-        lg = f"L{T[n]['leagueIdx'] + 1}"
-        rows.append(
-            f'<tr class="{"fav" if n == fav else ""}"><td class="tm">{E(n)} <span class="lgc">{lg}</span></td>'
-            f'<td>{rec[n]} · {sum(T[n]["scores"][:14]):,.1f}<span class="rk">{ordinal(srank[n])}</span></td>'
-            f'<td>{sc(n, 15):.2f}<span class="rk">{ordinal(w15.index(n) + 1)} of 8</span></td>'
-            f'<td>{sc(n, 16):.2f}<span class="rk">{ordinal(w16.index(n) + 1)} of 5</span></td>'
-            f'<td class="pre">{PRE[n]}</td><td class="pre">{wk14[n]["title_odds"]}</td><td class="now">{o[n]["win_odds"]}</td></tr>')
-    return ('<div class="sec">HOW THEY GOT HERE</div>'
-            '<table class="path"><tr><th>TEAM</th><th>SEASON (POINTS RANK OF 24)</th><th>WEEK 15</th><th>WEEK 16</th>'
-            '<th>PRESEASON</th><th>AFTER WK 14</th><th>NOW</th></tr>' + ''.join(rows) + '</table>'
-            '<p class="foot">Title odds at three points in the season. Free Josh Jacobs was Tractorcito on the preseason board.</p>')
+TAG = {CT: 'Most points of all 24 teams', BW: f'Best playoff score so far: {sc(BW, 15):.2f}', FJ: "League 1's last team standing"}
 
 
-def odds():
-    rows = []
-    for n in sorted(FINAL, key=lambda n: -o[n]['win']):
-        t = o[n]
-        rows.append(f'<tr class="{"fav" if n == fav else ""}"><td class="tm">{E(n)}</td><td>{t["proj"]:.1f}</td>'
-                    f'<td class="pre">{t["p10"]:.0f}&ndash;{t["p90"]:.0f}</td><td class="ti">{t["win_odds"]}</td>'
-                    f'<td>{fmt_odds(t["second"])}</td><td>{fmt_odds(t["third"])}</td><td>${t["take"]:.0f}</td></tr>')
-    ws = P['winning_score_over']
-    props = [
-        (f'Winning score, over or under {P["winning_score_line"]:.1f}', f'over {ws["yes"]} / under {ws["no"]}'),
-        ('Title decided by fewer than 5 points', P['margin_under_5']['yes']),
-        ('Monday night changes who is in first', P['mnf_flips_leader']['yes']),
-        ('League 2 head to head', f'{CT} {P["ct_over_bow"]["ct"]} / {BW} {P["ct_over_bow"]["bow"]}'),
+def finalists():
+    cards = []
+    for n in FINAL:
+        rows = [('Season', f"{rec[n]} · {sum(T[n]['scores'][:14]):,.1f} pts"),
+                ('Got in on', VIA[n] + (', with a Week 14 win' if n == FJ else '')),
+                ('Week 15', f'{sc(n, 15):.2f}<span class="pl">{ordinal(w15.index(n) + 1)} of 8</span>'),
+                ('Week 16', f'{sc(n, 16):.2f}<span class="pl">{ordinal(w16.index(n) + 1)} of 5</span>')]
+        cards.append(f'<div class="fin"><div class="hd"><span class="nm">{E(n)}</span><span class="lgc">L{T[n]["leagueIdx"] + 1}</span>'
+                     f'<span class="ln">LINE<b>{o[n]["win_odds"]}</b></span></div><div class="tag">{TAG[n]}</div>'
+                     + ''.join(f'<div class="row"><span>{k}</span><span>{v}</span></div>' for k, v in rows) + '</div>')
+    return '<div class="sec">THE FINALISTS</div><div class="fins">' + ''.join(cards) + '</div>'
+
+
+def storylines():
+    cards = [
+        ("The Samaje Perine game",
+         f"With Chase Brown out, <b>Samaje Perine</b> scored {perine:.1f} in Week 16 for both <b>{CT}</b> and <b>{FJ}</b>. "
+         f"Without him, {FJ} scores {fj_wo:.2f} and <b>tonymonster</b> is in this final instead. Brown is expected back "
+         "Thursday, so Perine is probably headed back to the bench."),
+        (f"{FJ} has Josh Jacobs. So does {BW}",
+         "Same player, same points for both. He plays Monday night against Houston, in the same game as "
+         f"<b>{CT}</b>'s quarterback, <b>Jordan Love</b>. If it's close going into Monday, Green Bay settles it."),
+        ("Nothing to roast here. Still annoying.",
+         f"<b>{CT}</b> led all 24 teams in points, went {rec[CT]}, and is the only finalist to finish top two in both "
+         f"playoff weeks. It has already beaten <b>{BW}</b> once, {sc(CT, 9):.2f} to {sc(BW, 9):.2f} in Week 9."),
+        ("The favorite got a scare",
+         f"<b>{BW}</b> came in as the favorite and posted {sc(BW, 15):.2f} in Week 15, then needed all of a "
+         f"{sc(BW, 16) - sc('tonymonster', 16):.2f}-point cushion over tonymonster in Week 16. <b>Bijan Robinson</b> missed that "
+         'game with a knee injury. He practiced Wednesday and says he\'s "ready to go."'),
     ]
-    return ('<div class="sec">THE ODDS</div>'
-            f'<p class="lede"><b>{E(fav)}</b> is a slight favorite at {o[fav]["win_odds"]}, and the top two are close enough that '
-            'one Wednesday injury report could flip them. PROJ is the average simulated score; RANGE is where it lands in eight of '
-            'ten simulations. EXPECTED TAKE is the payout each team averages across the simulations.</p>'
-            '<table class="odds"><tr><th>TEAM</th><th>PROJ</th><th>RANGE</th><th>WIN</th><th>2ND</th><th>3RD</th><th>EXPECTED TAKE</th></tr>'
-            + ''.join(rows) + '</table>'
-            '<div class="props">' + ''.join(f'<div><span>{E(a)}</span><span>{b}</span></div>' for a, b in props) + '</div>')
+    return ('<div class="sec">STORYLINES</div><div class="grid">'
+            + ''.join(f'<div class="card"><div class="t">{E(t)}</div><p>{p}</p></div>' for t, p in cards) + '</div>')
 
 
 sched17 = json.load(open('data/schedule.json'))['17']
@@ -144,14 +145,13 @@ WHEN = [
     ('THU', 'Dec 31, 7:15 pm', 'BAL at CIN', {CT: ['D. Henry', 'S. Perine', 'E. Sarratt'], FJ: ['S. Perine'], BW: []}),
     ('SAT', 'Jan 2, 3:30 and 7 pm', 'WAS at JAX · KC at LAC', {CT: ['T. Kelce', 'E. Johnson'], FJ: ['K. Walker III', 'T. Lawrence'], BW: ['J. Meyers', 'A. Williams']}),
     ('SUN', 'Jan 3, noon', NOON_GAMES, {CT: ['T. Pollard', 'B. Corum', 'M. Nabers', 'G. Smith'], FJ: ['C. Olave', 'T. Etienne Jr.', 'T. Hockenson'],
-                                    BW: ['D. Prescott', 'C. Ward', 'B. Robinson', 'J. Williams (RB)', 'D. Moore', 'J. Coker']}),
+                                        BW: ['D. Prescott', 'C. Ward', 'B. Robinson', 'J. Williams (RB)', 'D. Moore', 'J. Coker']}),
     ('SUN', '3:05 and 3:25 pm', 'DET at CHI · PHI at SF · LV at ARI', {CT: ['A. St. Brown', 'L. Burden III', 'S. LaPorta'], FJ: ['A. St. Brown', 'J. Goff', 'T. Tucker'],
-                                                                    BW: ['D. Smith', 'J. Williams (WR)']}),
+                                                                     BW: ['D. Smith', 'J. Williams (WR)']}),
     ('SNF', 'Jan 3, 7:20 pm', 'DEN at NE', {CT: ['B. Nix', 'J. Waddle'], FJ: ['T. Franklin'], BW: ['P. Bryant']}),
     ('MNF', 'Jan 4, 7:15 pm', 'HOU at GB', {CT: ['J. Love'], FJ: ['J. Jacobs', 'D. Schultz'], BW: ['J. Jacobs', 'D. Schultz']}),
 ]
-# every listed player must be on that roster for Week 17
-for _, _, _, m in WHEN:
+for _, _, _, m in WHEN:  # every listed player must be on that roster for Week 17
     for n, names in m.items():
         have = {p['n'] for p in T[n]['rosters'][16]}
         for x in names:
@@ -165,79 +165,36 @@ def when():
         for n in FINAL:
             names = m[n]
             cells.append('<td class="nobody">nobody</td>' if not names else
-                         '<td>' + ', '.join(f'<span class="p two">{E(x)}</span>' if x in TWO else f'<span class="p">{E(x)}</span>' for x in names) + '</td>')
+                         '<td>' + ', '.join(f'<span class="p two">{E(x)}</span>' if x in TWO else f'<span class="p">{E(x)}</span>'
+                                            for x in names) + '</td>')
         rows.append(f'<tr><td class="slot">{day} {time}<span>{games}</span></td>{"".join(cells)}</tr>')
     return ('<div class="sec">WHEN IT HAPPENS</div>'
             '<table class="when"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>'
-            f'<tr><th>CENTRAL TIME</th><th>{CT.upper()}</th><th>{FJ.upper()}</th><th>{BW.upper()}</th></tr>'
+            '<tr><th>CENTRAL TIME</th>' + ''.join(f'<th>{E(n.upper())}</th>' for n in FINAL) + '</tr>'
             + ''.join(rows) + '</table>'
             '<p class="foot">Names in blue are on two finalists\' rosters, so they score for both. Week 17 opens on New Year\'s Eve.</p>')
 
 
-def storylines():
-    bij = O.get('bijan')
-    cards = [
-        ("The Samaje Perine game",
-         f"With Chase Brown out, <b>Samaje Perine</b> scored {perine:.1f} in Week 16 for both <b>{CT}</b> and <b>{FJ}</b>. "
-         f"{CT} would have advanced anyway at {ct_wo:.2f}. {FJ} would have scored {fj_wo:.2f} and finished fourth, and "
-         f"<b>tonymonster</b> would be in this final. Brown was a full participant on Monday's estimated practice report, so "
-         "Perine is probably back to the bench role."),
-        (f"{FJ} has Josh Jacobs. So does {BW}",
-         f"The team renamed after him still rosters him, and so does <b>{BW}</b>. They get the same points for him; "
-         f"it only matters if one team uses him and the other doesn't. He plays Monday night against Houston, in the same game as "
-         f"<b>{CT}</b>'s quarterback, <b>Jordan Love</b>. Monday night changes who is in first at {P['mnf_flips_leader']['yes']}."),
-        ("Nothing to roast here. Still annoying.",
-         f"<b>{CT}</b> scored the most points in the tournament ({sum(T[CT]['scores'][:14]):,.1f}), went {rec[CT]}, and is the only "
-         f"finalist to finish top two in both playoff weeks ({ordinal(w15.index(CT) + 1)}, then {ordinal(w16.index(CT) + 1)}). "
-         f"Preseason, the board had it {ordinal(pre[CT][0])} of 24 at {PRE[CT]}."),
-        ("League 1's last stand",
-         f"<b>{FJ}</b> is the only League 1 team left. It needed a Week 14 win to get in, was {wk14[FJ]['title_odds']} after "
-         f"that, finished fifth of eight in Week 15 with {sc(FJ, 15) - sc(w15[5], 15):.2f} points to spare over {w15[5]}, "
-         f"then got the Perine game. It's the long shot again, at {o[FJ]['win_odds']}."),
-        ("The favorite got a scare",
-         f"<b>{BW}</b> was the favorite after Week 14 at {wk14[BW]['title_odds']} and posted the best playoff score yet, "
-         f"{sc(BW, 15):.2f} in Week 15. Then came {sc(BW, 16):.2f} in Week 16 and a {sc(BW, 16) - sc('tonymonster', 16):.2f}-point "
-         "escape over tonymonster. <b>Bijan Robinson</b> (knee) is day-to-day, with an update due Wednesday: "
-         + (f"if he plays, {BW} is {bij['plays'][BW]}; if he sits, it's {bij['sits'][BW]} and {CT} becomes the favorite at "
-            f"{bij['sits'][CT]}." if bij else "")),
-        ("League 2, again",
-         f"The final has both of League 2's points qualifiers, who finished first and second in points across all 24 teams. "
-         f"They met once, in Week 9, and <b>{CT}</b> won {sc(CT, 9):.2f} to {sc(BW, 9):.2f}. Head to head this week: "
-         f"{CT} {P['ct_over_bow']['ct']}, {BW} {P['ct_over_bow']['bow']}."),
-    ]
-    return ('<div class="sec">STORYLINES</div><div class="grid">'
-            + ''.join(f'<div class="card"><div class="t">{E(t)}</div><p>{p}</p></div>' for t, p in cards) + '</div>')
-
-
 WATCH = {
-    CT: "<b>Derrick Henry</b> ran 17 times for 24 yards and lost a fumble in Week 16 while Justice Hill ran for 102. "
-        "<b>Samaje Perine</b> is likely back to backup duty with Chase Brown returning. <b>Amon-Ra St. Brown</b> played through a "
-        "rib injury in Week 16. <b>Jordan Love</b> is healthy, and the Packers are playing to stay alive.",
-    FJ: "<b>Davante Adams</b> could play for the first time since Week 6, but Sean McVay called it \"less likely than likely.\" "
-        "<b>Pat Freiermuth</b> missed Week 16 (knee, hamstring). <b>Terry McLaurin</b> and <b>Jayden Reed</b> are out. If Bijan sits, "
-        "<b>Brian Robinson Jr.</b> starts for Atlanta again.",
-    BW: "<b>Bijan Robinson</b> (knee) missed his first career game in Week 16 and is day-to-day for a Falcons team that has been "
-        "eliminated. <b>DJ Moore</b> hyperextended his left knee on Christmas, then came back to catch the winning touchdown. "
-        "<b>Tucker Kraft</b> and <b>Jayden Reed</b> are on injured reserve. Most of the lineup plays Sunday at noon.",
+    CT: "<b>Derrick Henry</b> ran 17 times for 24 yards and lost a fumble in Week 16. <b>Samaje Perine</b> likely goes back to "
+        "backup duty with Chase Brown returning. <b>Amon-Ra St. Brown</b> played through a rib injury. <b>Jordan Love</b> is healthy.",
+    FJ: "<b>Davante Adams</b> has a practice window open but is unlikely to play. <b>Pat Freiermuth</b> (hamstring) is "
+        "questionable. <b>Terry McLaurin</b> and <b>Jayden Reed</b> are out.",
+    BW: "<b>Bijan Robinson</b> (knee) practiced Wednesday and plans to play, though maybe not at 100 percent. <b>DJ Moore</b> (knee) "
+        "sat out Wednesday's walkthrough after good news on his tests. <b>Tucker Kraft</b> and <b>Jayden Reed</b> are on injured reserve.",
 }
 
 
 def watch():
-    return ('<div class="sec">INJURY WATCH</div><table class="form"><tr><th>TEAM</th><th>WATCH</th></tr>'
+    return ('<div class="sec">INJURY WATCH</div><table class="form">'
             + ''.join(f'<tr><td class="tm">{E(n)}</td><td class="w">{WATCH[n]}</td></tr>' for n in FINAL) + '</table>')
 
 
-foot = (f'How the odds work: {O["n_sims"]:,} simulated Week 17s with the same player-level model as the playoff preview, now '
-        f'using every 2026 game through Week {O["history_through"]}. Each player\'s score is drawn from his own games, recent ones '
-        'counting a little more, and injured players sit at rates set from the news above. A player on two rosters scores the same '
-        'for both. Perine\'s Week 16 is left out of his history because it came as the starter. Prices include a sportsbook-style hold.')
+foot = (f'The line comes from {O["n_sims"]:,} simulated Week 17s built from each player\'s 2026 games and the injury news '
+        'above, with a sportsbook-style hold.')
 
 doc = (f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>BDI 2026 Final Preview</title><style>{CSS}</style></head><body>'
-       f'<section class="page" id="f1">{header()}'
-       '<div class="fmt"><div><div class="w">1ST</div><div class="x">$240</div><div class="y">champion</div></div>'
-       '<div><div class="w">2ND</div><div class="x">$100</div><div class="y">runner-up</div></div>'
-       '<div><div class="w">3RD</div><div class="x">$60</div><div class="y">nobody leaves empty-handed</div></div></div>'
-       f'{path_table()}{odds()}{when()}{storylines()}{watch()}<p class="foot">{foot}</p>'
+       f'<section class="page" id="f1">{header()}{finalists()}{storylines()}{when()}{watch()}<p class="foot">{foot}</p>'
        '<footer>bigdaminvitational.com</footer></section></body></html>')
 assert '{' not in re.sub(r'<style>.*?</style>', '', doc, flags=re.S), 'unrendered brace'
 open(os.path.join(HERE, 'finals.html'), 'w').write(doc)

@@ -357,3 +357,13 @@ Finalists: calebterry, Free Josh Jacobs, BowB4MePeasant777 (from data/scores.jso
 - Terry McLaurin (WAS): season-ending patellar tendon rupture (NBC Week 17 injury report)
 - Amon-Ra St. Brown (DET): ribs, played through it in Week 16 (NBC Week 17 injury report)
 - Dalton Schultz (HOU): healthy, 0 catches on 1 target in a rainy Week 16. cbssports.com texans-dalton-schultz-catchless-on-christmas-eve
+
+### Dec 30 update (Wednesday practice)
+- Bijan Robinson practiced Wednesday, said he's "ready to go" (bursa sac issue in the knee), may not be 100 percent. Modeled at 92%.
+  - espn.com/nfl/story/_/id/50921171/falcons-bijan-robinson-says-play-week-17-vs-saints; cbssports.com falcons-bijan-robinson-back-practicing-trending-up-for-week-17; nbcsports.com 2026-12-30
+- DJ Moore sat out Wednesday's walkthrough; Joe Brady said tests were "good news." Modeled at 75%.
+  - sports.yahoo.com/nfl/articles/dj-moore-wont-practice-wednesday-180550078.html; si.com bills injuries-week-17-dj-moore
+- Davante Adams: IR with practice window open, still feeling the hamstring, unlikely for Week 17. Modeled at 20%.
+  - statchasers.com/fantasy-football-injury-report/; sports.yahoo.com Week 17 injury report
+- Pat Freiermuth: questionable, hamstring. smartdraftboard.com/nfl-injuries; sportsbookreview.com Week 17 injury report
+- Preview trimmed per Alex: one title line per finalist, no props or odds table.

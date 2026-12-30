@@ -17,15 +17,15 @@ SEED = 20261229
 HOLD_WIN = 0.10              # three-way market
 HOLD_PROP = 0.05
 FINAL = ['calebterry', 'Free Josh Jacobs', 'BowB4MePeasant777']
-NEWS_AS_OF = 'Dec 29'
+NEWS_AS_OF = 'Dec 30'
 MNF = {'GB', 'HOU'}
 
-# Week 17 news as of Dec 29 (sources in research-notes.md): (chance he plays, note)
+# Week 17 news as of Dec 30 (sources in research-notes.md): (chance he plays, note)
 AVAIL = {
-    ('B. Robinson', 'ATL'): (0.45, 'knee, missed Week 16; day-to-day, Falcons eliminated, update Wednesday'),
-    ('D. Adams', 'LAR'): (0.30, 'hamstring tendon surgery; McVay: "less likely than likely" for Week 17'),
+    ('B. Robinson', 'ATL'): (0.92, 'knee, missed Week 16; practiced Wednesday, says he is "ready to go"'),
+    ('D. Adams', 'LAR'): (0.20, 'IR, practice window open, still feeling the hamstring; unlikely for Week 17'),
     ('P. Freiermuth', 'PIT'): (0.50, 'knee/hamstring, missed Week 16, no update yet'),
-    ('D. Moore', 'BUF'): (0.80, 'hyperextended left knee on Christmas, returned to catch the winning TD'),
+    ('D. Moore', 'BUF'): (0.75, 'hyperextended left knee on Christmas; tests were good news, sat out Wednesday walkthrough'),
     ('T. Kraft', 'GB'): (0.0, 'knee, injured reserve'),
     ('J. Reed', 'GB'): (0.0, 'injured reserve'),
     ('T. McLaurin', 'WAS'): (0.0, 'patellar tendon, out for the season'),
