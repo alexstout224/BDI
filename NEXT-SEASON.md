@@ -4,6 +4,7 @@ A running list of things to fix or check before the next season starts.
 
 ## Fixes
 - **Player team history.** Each player's NFL team comes from the weekly player refresh, and every past week is rebuilt with the current team. A player traded mid-season shows his new team (and that team's game slot) in older weeks. Points are not affected. Fix: save the team on each week's roster when the week is final, and stop overwriting it.
+- **Store full player names.** `scripts/refresh-players.js` throws away Sleeper's `first_name` and keeps only "O. Cooper Jr." style names, so the data can't tell Omar Cooper Jr. from Amari Cooper, or Javonte from Jameson Williams. Write-ups and analysis guessed wrong a few times in 2026. Fix: save the full name alongside the short one (e.g. `f: "Omar Cooper Jr."` next to `n`) in `player-positions.json`, copy it onto the weekly rosters in `fetch-scores.js`, and keep showing `n` on the site. Use `f` in recaps, previews and anything written about players.
 - ~~**Draft picks keyed by player id.**~~ Done Dec 15, 2026: `fetch-scores.js` also stores `drafts[leagueId].byId` (Sleeper player id), and the site looks picks up by id first (`draftPick` in index.html), by name as a fallback. Fixes BowB4MePeasant777's Javonte and Jameson Williams sharing one pick. The old by-name `picks` can be dropped next season.
 
 ## Playoff Race model
